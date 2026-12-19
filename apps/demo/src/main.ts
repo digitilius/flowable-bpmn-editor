@@ -216,12 +216,9 @@ async function mountEditor(refs: UiRefs) {
     renderDiagnostics(refs.diagnosticsList, diagnostics);
   });
 
-  await editor.createNewDiagram({
-    processId: 'demoProcess',
-    processName: 'Demo process'
-  });
+  const sampleId = refs.sampleSelect.value as SampleId;
+  await loadSample(sampleId, refs);
 
-  refreshDirtyIndicator(refs.dirtyEl);
   refreshHistoryButtons(refs.undoBtn, refs.redoBtn);
 }
 

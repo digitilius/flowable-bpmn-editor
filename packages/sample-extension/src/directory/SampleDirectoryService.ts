@@ -36,7 +36,10 @@ export class SampleDirectoryService implements DirectoryService {
     if (!service) {
       throw new Error('Directory provider is not configured');
     }
-    return service.listUsers();
+    const users = await service.listUsers();
+    this.cache = users.map((u) => ({ value: u.id, label: u.label }));
+    this.error = null;
+    return users;
   }
 
   private ensureLoaded(): void {

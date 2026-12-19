@@ -12,32 +12,51 @@ import { chromium } from 'playwright';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '../..');
 const outDir = resolve(repoRoot, 'compat/flowable-8/src/test/resources/roundtrip');
+const viteBin = resolve(repoRoot, 'node_modules/vite/bin/vite.js');
+
+function killVite(child) {
+  if (!child?.pid) {
+    return;
+  }
+  try {
+    if (process.platform !== 'win32') {
+      process.kill(-child.pid, 'SIGKILL');
+    } else {
+      child.kill('SIGKILL');
+    }
+  } catch {
+    try {
+      child.kill('SIGKILL');
+    } catch {
+      /* already dead */
+    }
+  }
+}
 
 function startVite() {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(
-      'npx',
-      ['vite', '--config', resolve(__dirname, 'vite.config.ts')],
-      { cwd: repoRoot, stdio: ['ignore', 'pipe', 'pipe'] }
+      process.execPath,
+      [viteBin, '--config', resolve(__dirname, 'vite.config.ts')],
+      {
+        cwd: repoRoot,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        detached: process.platform !== 'win32'
+      }
     );
 
     let resolved = false;
+    let log = '';
     const onData = (chunk) => {
       const text = chunk.toString();
+      log += text;
       if (text.includes('127.0.0.1:5197')) {
         resolved = true;
         resolvePromise(child);
       }
     };
     child.stdout.on('data', onData);
-    let log = '';
-    child.stderr.on('data', (chunk) => {
-      log += chunk.toString();
-      onData(chunk);
-    });
-    child.stdout.on('data', (chunk) => {
-      log += chunk.toString();
-    });
+    child.stderr.on('data', onData);
     child.on('exit', (code) => {
       if (!resolved) {
         reject(new Error(`Vite exited with ${code}\n${log}`));
@@ -45,6 +64,7 @@ function startVite() {
     });
     setTimeout(() => {
       if (!resolved) {
+        killVite(child);
         reject(new Error('Timed out waiting for Vite dev server'));
       }
     }, 60_000);
@@ -94,11 +114,15 @@ async function main() {
     console.log(`Wrote ${Object.keys(results).length * 2} BPMN files to ${outDir}`);
   } finally {
     await browser.close();
-    vite.kill('SIGTERM');
+    killVite(vite);
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main()
+  .then(() => {
+    process.exit(0);
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
