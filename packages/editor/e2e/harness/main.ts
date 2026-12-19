@@ -1,0 +1,141 @@
+import { createSampleExtension, mockDirectoryService } from '@flowable-bpmn-editor/sample-extension';
+import { FlowableBpmnEditor } from '../../src/FlowableBpmnEditor.js';
+
+export interface HarnessResult {
+  ok: boolean;
+  error?: string;
+  details?: Record<string, unknown>;
+}
+
+async function runCoreLifecycle(): Promise<HarnessResult> {
+  const canvas = document.getElementById('canvas')!;
+  const properties = document.getElementById('properties')!;
+
+  const editor = new FlowableBpmnEditor({ container: canvas, propertiesPanelContainer: properties });
+  try {
+    const imp = await editor.createNewDiagram({ processId: 'harnessProcess', processName: 'Harness' });
+    if (imp.errors.length) {
+      return { ok: false, error: 'createNewDiagram errors', details: { imp } };
+    }
+
+    const xml = await editor.exportXML({ format: false });
+    if (!xml.includes('isExecutable="true"') || !xml.includes('startEvent')) {
+      return { ok: false, error: 'executable/start missing', details: { xml } };
+    }
+
+    const svg = await editor.exportSVG();
+    if (!svg.includes('<svg')) {
+      return { ok: false, error: 'invalid svg' };
+    }
+
+    editor.markClean();
+    const modeling = editor.get<{ updateProperties: (el: unknown, p: object) => void }>('modeling');
+    const process = editor.get<{ get: (id: string) => unknown }>('elementRegistry').get('harnessProcess');
+    modeling.updateProperties(process, { name: 'Renamed' });
+    if (!editor.isDirty() || !editor.canUndo()) {
+      return { ok: false, error: 'dirty/undo state' };
+    }
+    editor.undo();
+
+    const start = editor
+      .get<{ getAll: () => Array<{ id: string; type: string }> }>('elementRegistry')
+      .getAll()
+      .find((e) => e.type === 'bpmn:StartEvent');
+    if (!start) {
+      return { ok: false, error: 'no start event element' };
+    }
+    editor.selectElement(start.id);
+    if (!editor.getSelection().includes(start.id)) {
+      return { ok: false, error: 'selection failed' };
+    }
+
+    const hasBpmnLogo = Boolean(canvas.querySelector('.bjs-powered-by'));
+    editor.destroy();
+    if (!hasBpmnLogo) {
+      return { ok: false, error: 'bpmn.io logo not visible' };
+    }
+    return { ok: true };
+  } catch (error) {
+    editor.destroy();
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+async function runTwoInstances(): Promise<HarnessResult> {
+  const c1 = document.createElement('div');
+  c1.style.cssText = 'width:400px;height:400px';
+  const p1 = document.createElement('div');
+  const c2 = document.createElement('div');
+  c2.style.cssText = 'width:400px;height:400px';
+  const p2 = document.createElement('div');
+  document.body.append(c1, p1, c2, p2);
+
+  const e1 = new FlowableBpmnEditor({ container: c1, propertiesPanelContainer: p1 });
+  const e2 = new FlowableBpmnEditor({ container: c2, propertiesPanelContainer: p2, locale: 'ru' });
+
+  await e1.createNewDiagram({ processId: 'one' });
+  await e2.createNewDiagram({ processId: 'two' });
+
+  const xml1 = await e1.exportXML({ format: false });
+  const xml2 = await e2.exportXML({ format: false });
+
+  e1.destroy();
+  e2.destroy();
+  c1.remove();
+  p1.remove();
+  c2.remove();
+  p2.remove();
+
+  if (!xml1.includes('one') || !xml2.includes('two') || xml1.includes('two')) {
+    return { ok: false, error: 'instances not isolated', details: { xml1, xml2 } };
+  }
+  return { ok: true };
+}
+
+async function runExtension(): Promise<HarnessResult> {
+  const canvas = document.createElement('div');
+  canvas.style.cssText = 'width:900px;height:600px';
+  const properties = document.createElement('div');
+  document.body.append(canvas, properties);
+
+  const ext = createSampleExtension({ getDirectory: () => mockDirectoryService });
+  const editor = new FlowableBpmnEditor({
+    container: canvas,
+    propertiesPanelContainer: properties,
+    additionalModules: ext.additionalModules,
+    moddleExtensions: ext.moddleExtensions
+  });
+
+  const xmlIn = `<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:flowable="http://flowable.org/bpmn" xmlns:app="http://flowable-bpmn-editor.example/app" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://www.flowable.org/processdef">
+  <process id="ext" isExecutable="true"><startEvent id="s"/><userTask id="t" app:directoryUserId="jdoe" flowable:assignee="\${jdoe}"/><endEvent id="e"/><sequenceFlow sourceRef="s" targetRef="t"/><sequenceFlow sourceRef="t" targetRef="e"/></process>
+  <bpmndi:BPMNDiagram><bpmndi:BPMNPlane bpmnElement="ext"><bpmndi:BPMNShape bpmnElement="s"><omgdc:Bounds x="80" y="100" width="36" height="36"/></bpmndi:BPMNShape><bpmndi:BPMNShape bpmnElement="t"><omgdc:Bounds x="180" y="78" width="100" height="80"/></bpmndi:BPMNShape><bpmndi:BPMNShape bpmnElement="e"><omgdc:Bounds x="330" y="100" width="36" height="36"/></bpmndi:BPMNShape></bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</definitions>`;
+
+  await editor.importXML(xmlIn);
+  const palette = editor.get<{ getEntries: () => Record<string, unknown> }>('palette');
+  if (!palette.getEntries()['create.app-notification-task']) {
+    editor.destroy();
+    return { ok: false, error: 'palette extension missing' };
+  }
+
+  const xmlOut = await editor.exportXML({ format: false });
+  editor.destroy();
+  canvas.remove();
+  properties.remove();
+
+  if (!xmlOut.includes('app:directoryUserId')) {
+    return { ok: false, error: 'app attrs missing in export', details: { xmlOut } };
+  }
+
+  return { ok: true };
+}
+
+const api = {
+  runCoreLifecycle,
+  runTwoInstances,
+  runExtension
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(window as any).__harness = api;

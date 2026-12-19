@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Editor harness</title>
+    <link rel="stylesheet" href="../../../../node_modules/@jylups/flowable-bpmn-js/dist/assets/diagram-js.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@jylups/flowable-bpmn-js/dist/assets/bpmn-js.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@jylups/flowable-bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@jylups/flowable-bpmn-js/dist/assets/properties-panel.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@jylups/flowable-bpmn-js/dist/assets/bpmn-js-bpmnlint.css" />
+    <link rel="stylesheet" href="../../../../node_modules/@jylups/flowable-bpmn-js/assets/flowable-bpmn-js.css" />
+    <style>
+      #canvas { width: 900px; height: 600px; }
+      #properties { width: 360px; height: 600px; overflow: auto; }
+      .layout { display: flex; }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <div id="canvas"></div>
+      <div id="properties"></div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

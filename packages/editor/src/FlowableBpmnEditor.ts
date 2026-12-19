@@ -1,0 +1,292 @@
+import { Modeler, createNewDiagramXML } from '@jylups/flowable-bpmn-js';
+
+import type {
+  CreateNewDiagramOptions,
+  Diagnostic,
+  ExportXMLOptions,
+  ExternalValidator,
+  FlowableBpmnEditorOptions,
+  ImportResult
+} from './types.js';
+import { TypedEventBus } from './events.js';
+import { createTranslateModule } from './locale/translateModule.js';
+import { runClientLint } from './lint/clientLint.js';
+
+export class FlowableBpmnEditor {
+  private modeler: Modeler | null = null;
+  private readonly options: FlowableBpmnEditorOptions;
+  private readonly events = new TypedEventBus();
+  private dirty = false;
+  private destroyed = false;
+  private lastDiagnostics: Diagnostic[] = [];
+  private readonly dataProviders: Record<string, unknown>;
+
+  constructor(options: FlowableBpmnEditorOptions) {
+    this.options = options;
+    this.dataProviders = { ...(options.dataProviders ?? {}) };
+
+    const modules = [
+      createTranslateModule(options.locale),
+      ...(options.additionalModules ?? [])
+    ];
+
+    this.modeler = new Modeler({
+      container: options.container,
+      propertiesPanel: {
+        parent: options.propertiesPanelContainer
+      },
+      additionalModules: modules,
+      moddleExtensions: options.moddleExtensions,
+      linting: options.linting
+    });
+
+    this.attachInternalListeners();
+  }
+
+  /** Access underlying bpmn-js / diagram-js services (for advanced extensions). */
+  get<T = unknown>(name: string): T {
+    this.assertAlive();
+    return this.modeler!.get(name);
+  }
+
+  getDataProvider<T = unknown>(key: string): T | undefined {
+    return this.dataProviders[key] as T | undefined;
+  }
+
+  on(
+    event: 'changed' | 'selectionChanged' | 'import' | 'diagnostics',
+    handler: (payload?: unknown) => void
+  ): () => void {
+    return this.events.on(event, handler);
+  }
+
+  async createNewDiagram(options?: CreateNewDiagramOptions): Promise<ImportResult> {
+    this.assertAlive();
+    const xml = createNewDiagramXML(options ?? {});
+    return this.importXML(xml);
+  }
+
+  async importXML(xml: string): Promise<ImportResult> {
+    this.assertAlive();
+    const warnings: Diagnostic[] = [];
+    const errors: Diagnostic[] = [];
+
+    try {
+      const result = await this.modeler!.importXML(xml);
+      for (const w of result.warnings ?? []) {
+        const message =
+          typeof w === 'string'
+            ? w
+            : String((w as { message?: string }).message ?? w);
+        warnings.push({
+          severity: 'warning',
+          source: 'import',
+          message
+        });
+      }
+      this.dirty = false;
+      this.events.emit('import', { warnings, errors });
+      await this.refreshDiagnostics();
+      return { warnings, errors };
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to import BPMN XML';
+      errors.push({ severity: 'error', source: 'import', message });
+      this.events.emit('import', { warnings, errors });
+      return { warnings, errors };
+    }
+  }
+
+  async exportXML(options?: ExportXMLOptions): Promise<string> {
+    this.assertAlive();
+    const { xml } = await this.modeler!.saveXML({
+      format: options?.format ?? true
+    });
+    if (!xml) {
+      throw new Error('exportXML produced empty result');
+    }
+    return xml;
+  }
+
+  async exportSVG(): Promise<string> {
+    this.assertAlive();
+    const { svg } = await this.modeler!.saveSVG();
+    return svg;
+  }
+
+  getSelection(): string[] {
+    this.assertAlive();
+    const selection = this.modeler!.get<{ get(): Array<{ id: string }> }>(
+      'selection'
+    );
+    return selection.get().map((el) => el.id);
+  }
+
+  selectElement(id: string | null): void {
+    this.assertAlive();
+    const selection = this.modeler!.get<{
+      select(elements: unknown[] | unknown): void;
+    }>('selection');
+    const elementRegistry = this.modeler!.get<{
+      get(id: string): unknown;
+    }>('elementRegistry');
+
+    if (!id) {
+      selection.select([]);
+      return;
+    }
+
+    const element = elementRegistry.get(id);
+    if (element) {
+      selection.select(element);
+    }
+  }
+
+  focusElement(id: string): void {
+    this.assertAlive();
+    const elementRegistry = this.modeler!.get<{ get(id: string): unknown }>(
+      'elementRegistry'
+    );
+    const canvas = this.modeler!.get<{
+      zoom(type: string | number, center?: string | object): number;
+      getGraphics(element: unknown): unknown;
+    }>('canvas');
+
+    const element = elementRegistry.get(id);
+    if (!element) {
+      return;
+    }
+
+    this.selectElement(id);
+    canvas.zoom('fit-viewport', element);
+  }
+
+  undo(): void {
+    this.assertAlive();
+    const commandStack = this.modeler!.get<{ undo(): void }>('commandStack');
+    commandStack.undo();
+  }
+
+  redo(): void {
+    this.assertAlive();
+    const commandStack = this.modeler!.get<{ redo(): void }>('commandStack');
+    commandStack.redo();
+  }
+
+  canUndo(): boolean {
+    this.assertAlive();
+    return this.modeler!.get<{ canUndo(): boolean }>('commandStack').canUndo();
+  }
+
+  canRedo(): boolean {
+    this.assertAlive();
+    return this.modeler!.get<{ canRedo(): boolean }>('commandStack').canRedo();
+  }
+
+  zoom(level?: number): number {
+    this.assertAlive();
+    const canvas = this.modeler!.get<{
+      zoom(level?: number): number;
+    }>('canvas');
+    if (level === undefined) {
+      return canvas.zoom();
+    }
+    return canvas.zoom(level);
+  }
+
+  fitToView(): void {
+    this.assertAlive();
+    const canvas = this.modeler!.get<{ zoom(type: string): number }>('canvas');
+    canvas.zoom('fit-viewport');
+  }
+
+  isDirty(): boolean {
+    return this.dirty;
+  }
+
+  markClean(): void {
+    this.dirty = false;
+  }
+
+  async validate(): Promise<Diagnostic[]> {
+    this.assertAlive();
+    await this.refreshDiagnostics();
+    return [...this.lastDiagnostics];
+  }
+
+  getDiagnostics(): Diagnostic[] {
+    return [...this.lastDiagnostics];
+  }
+
+  destroy(): void {
+    if (this.destroyed) {
+      return;
+    }
+    this.destroyed = true;
+
+    const eventBus = this.modeler?.get<{ off(event: string): void }>('eventBus');
+    if (eventBus) {
+      // Listeners registered in attachInternalListeners use anonymous fns — destroy modeler.
+    }
+
+    this.modeler?.destroy();
+    this.modeler = null;
+    this.options.container.replaceChildren();
+    this.options.propertiesPanelContainer.replaceChildren();
+    this.events.clear();
+  }
+
+  private assertAlive(): void {
+    if (this.destroyed || !this.modeler) {
+      throw new Error('FlowableBpmnEditor has been destroyed');
+    }
+  }
+
+  private attachInternalListeners(): void {
+    const eventBus = this.modeler!.get<{
+      on(event: string, priority: number, fn: (...args: unknown[]) => void): void;
+    }>('eventBus');
+
+    eventBus.on('commandStack.changed', 500, () => {
+      this.dirty = true;
+      this.events.emit('changed');
+      void this.refreshDiagnostics();
+    });
+
+    eventBus.on('selection.changed', 500, () => {
+      this.events.emit('selectionChanged', { selection: this.getSelection() });
+    });
+  }
+
+  private async refreshDiagnostics(): Promise<void> {
+    if (!this.modeler) {
+      return;
+    }
+
+    const elementRegistry = this.modeler.get<{
+      getAll(): Array<{
+        id: string;
+        type: string;
+        businessObject: Record<string, unknown>;
+      }>;
+    }>('elementRegistry');
+    const translate = this.modeler.get<{ (t: string): string }>('translate');
+
+    const client = runClientLint({
+      elementRegistry,
+      translate
+    });
+
+    const external: Diagnostic[] = [];
+    const validators: ExternalValidator[] =
+      this.options.externalValidators ?? [];
+
+    for (const validator of validators) {
+      const result = await validator({ get: (name) => this.modeler!.get(name) });
+      external.push(...result);
+    }
+
+    this.lastDiagnostics = [...client, ...external];
+    this.events.emit('diagnostics', { diagnostics: this.lastDiagnostics });
+  }
+}
