@@ -1,0 +1,11 @@
+The BPMN files in this directory are adapted from the Apache Flowable Engine test
+resources at tag flowable-8.0.0.
+
+Source repository: https://github.com/flowable/flowable-engine
+License: Apache License 2.0 (see https://www.apache.org/licenses/LICENSE-2.0)
+
+Each file name records the original path under:
+modules/flowable-engine/src/test/resources/
+
+Only a small representative subset was copied for compatibility verification in
+Stage 1B; the full test corpus was not vendored.

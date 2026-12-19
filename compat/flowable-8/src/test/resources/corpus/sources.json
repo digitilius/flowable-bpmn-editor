@@ -1,0 +1,17 @@
+{
+  "sourceTag": "flowable-8.0.0",
+  "sourceRepository": "https://github.com/flowable/flowable-engine",
+  "sourceBasePath": "modules/flowable-engine/src/test/resources",
+  "files": {
+    "service-class-parallel.bpmn20.xml": "org/flowable/engine/test/bpmn/servicetask/ServiceTaskWithFuturesTest.testClassWithJavaDelegate.bpmn20.xml",
+    "service-expression-result.bpmn20.xml": "org/flowable/engine/test/bpmn/servicetask/ServiceTaskExpressionTest.testDefinitionExpression.bpmn20.xml",
+    "external-worker-simple.bpmn20.xml": "org/flowable/engine/test/externalworker/ExternalWorkerServiceTaskTest.testSimple.bpmn20.xml",
+    "async-leave-service.bpmn20.xml": "org/flowable/engine/test/bpmn/async/AsyncLeaveTest.testServiceTaskAsyncLeave.bpmn20.xml",
+    "script-task-javascript.bpmn20.xml": "org/flowable/engine/test/api/v6/Flowable6Test.testScriptTask.bpmn20.xml",
+    "call-activity-variables.bpmn20.xml": "org/flowable/engine/test/api/event/CallActivityTest.testCallActivity.bpmn20.xml",
+    "multiinstance-listeners-gateway.bpmn20.xml": "org/flowable/engine/test/bpmn/multiinstance/MultiInstanceTest.testExecutionListener.bpmn20.xml",
+    "event-based-gateway-message-timer.bpmn20.xml": "org/flowable/engine/test/bpmn/gateway/EventBasedGatewayTest.testCatchSignalAndMessageAndTimer.bpmn20.xml",
+    "user-task-assignee-extension.bpmn20.xml": "org/flowable/engine/test/bpmn/usertask/TaskAssignmentExtensionsTest.testAssigneeExtension.bpmn20.xml",
+    "execution-listeners-process.bpmn20.xml": "org/flowable/examples/bpmn/executionlistener/ExecutionListenersProcess.bpmn20.xml"
+  }
+}

@@ -1,0 +1,1 @@
+rootProject.name = "flowable-8-compat"
