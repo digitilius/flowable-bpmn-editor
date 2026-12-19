@@ -7,8 +7,8 @@
   targetNamespace="http://www.flowable.org/processdef">
   <process id="parentProcess" name="Parent with call activity" isExecutable="true">
     <startEvent id="start"/>
-    <subProcess id="miSub" name="MI subprocess" flowable:collection="${items}" flowable:elementVariable="item">
-      <multiInstanceLoopCharacteristics isSequential="false"/>
+    <subProcess id="miSub" name="MI subprocess">
+      <multiInstanceLoopCharacteristics isSequential="false" flowable:collection="${items}" flowable:elementVariable="item"/>
       <startEvent id="subStart"/>
       <callActivity id="callChild" name="Call child" calledElement="childProcess"/>
       <endEvent id="subEnd"/>

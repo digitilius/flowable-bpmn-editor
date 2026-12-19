@@ -3,14 +3,18 @@ import { Modeler, createNewDiagramXML } from '@jylups/flowable-bpmn-js';
 import type {
   CreateNewDiagramOptions,
   Diagnostic,
+  EditorEvent,
   ExportXMLOptions,
   ExternalValidator,
   FlowableBpmnEditorOptions,
   ImportResult
 } from './types.js';
 import { TypedEventBus } from './events.js';
+import { analyzeImportXml, normalizeImportWarning } from './import/importAnalysis.js';
 import { createTranslateModule } from './locale/translateModule.js';
+import { groupLabelTranslateModule } from './locale/groupLabelModule.js';
 import { runClientLint } from './lint/clientLint.js';
+import { createFlowableOss80ProfileModule } from './profile/flowableOss80Profile.js';
 
 export class FlowableBpmnEditor {
   private modeler: Modeler | null = null;
@@ -25,8 +29,16 @@ export class FlowableBpmnEditor {
     this.options = options;
     this.dataProviders = { ...(options.dataProviders ?? {}) };
 
+    const ossProfileActive =
+      options.flowableOss80Profile === undefined ||
+      options.flowableOss80Profile === true ||
+      (typeof options.flowableOss80Profile === 'object' &&
+        options.flowableOss80Profile.active !== false);
+
     const modules = [
       createTranslateModule(options.locale),
+      groupLabelTranslateModule,
+      createFlowableOss80ProfileModule({ active: ossProfileActive }),
       ...(options.additionalModules ?? [])
     ];
 
@@ -54,7 +66,7 @@ export class FlowableBpmnEditor {
   }
 
   on(
-    event: 'changed' | 'selectionChanged' | 'import' | 'diagnostics',
+    event: EditorEvent,
     handler: (payload?: unknown) => void
   ): () => void {
     return this.events.on(event, handler);
@@ -70,29 +82,42 @@ export class FlowableBpmnEditor {
     this.assertAlive();
     const warnings: Diagnostic[] = [];
     const errors: Diagnostic[] = [];
+    const translate = this.modeler!.get<(key: string) => string>('translate');
+
+    let rollbackXml: string | null = null;
+    try {
+      const saved = await this.modeler!.saveXML({ format: false });
+      rollbackXml = saved.xml ?? null;
+    } catch {
+      rollbackXml = null;
+    }
+
+    warnings.push(...analyzeImportXml(xml, translate));
 
     try {
       const result = await this.modeler!.importXML(xml);
       for (const w of result.warnings ?? []) {
-        const message =
-          typeof w === 'string'
-            ? w
-            : String((w as { message?: string }).message ?? w);
-        warnings.push({
-          severity: 'warning',
-          source: 'import',
-          message
-        });
+        warnings.push(normalizeImportWarning(w, translate));
       }
       this.dirty = false;
       this.events.emit('import', { warnings, errors });
+      this.emitHistoryChanged();
       await this.refreshDiagnostics();
       return { warnings, errors };
     } catch (err) {
+      if (rollbackXml) {
+        try {
+          await this.modeler!.importXML(rollbackXml);
+        } catch {
+          /* preserve prior failure */
+        }
+      }
       const message =
-        err instanceof Error ? err.message : 'Failed to import BPMN XML';
+        err instanceof Error ? err.message : translate('Failed to import BPMN XML');
       errors.push({ severity: 'error', source: 'import', message });
       this.events.emit('import', { warnings, errors });
+      this.emitHistoryChanged();
+      await this.refreshDiagnostics();
       return { warnings, errors };
     }
   }
@@ -250,11 +275,19 @@ export class FlowableBpmnEditor {
     eventBus.on('commandStack.changed', 500, () => {
       this.dirty = true;
       this.events.emit('changed');
+      this.emitHistoryChanged();
       void this.refreshDiagnostics();
     });
 
     eventBus.on('selection.changed', 500, () => {
       this.events.emit('selectionChanged', { selection: this.getSelection() });
+    });
+  }
+
+  private emitHistoryChanged(): void {
+    this.events.emit('historyChanged', {
+      canUndo: this.canUndo(),
+      canRedo: this.canRedo()
     });
   }
 
@@ -269,6 +302,9 @@ export class FlowableBpmnEditor {
         type: string;
         businessObject: Record<string, unknown>;
       }>;
+      get(
+        id: string
+      ): { id: string; type: string; businessObject: Record<string, unknown> } | undefined;
     }>('elementRegistry');
     const translate = this.modeler.get<{ (t: string): string }>('translate');
 

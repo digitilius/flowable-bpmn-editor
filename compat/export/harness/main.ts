@@ -45,10 +45,16 @@ const SAMPLES: Array<{
       const commandStack = editor.get<{ execute: (cmd: string, ctx: object) => void }>(
         'commandStack'
       );
-      const sub = registry.get('miSub') as { businessObject: object };
+      const sub = registry.get('miSub') as {
+        businessObject: { loopCharacteristics?: object };
+      };
+      const loop = sub.businessObject.loopCharacteristics;
+      if (!loop) {
+        throw new Error('miSub missing multiInstanceLoopCharacteristics');
+      }
       commandStack.execute('element.updateModdleProperties', {
         element: sub,
-        moddleElement: sub.businessObject,
+        moddleElement: loop,
         properties: {
           collection: '${["a","b"]}'
         }

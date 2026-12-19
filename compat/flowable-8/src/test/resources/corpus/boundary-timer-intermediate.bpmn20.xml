@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:flowable="http://flowable.org/bpmn"
+  targetNamespace="http://www.flowable.org/processdef">
+  <process id="boundaryTimer" isExecutable="true">
+    <startEvent id="start"/>
+    <userTask id="work" name="Work" flowable:assignee="kermit"/>
+    <boundaryEvent id="timerBoundary" attachedToRef="work">
+      <timerEventDefinition>
+        <timeDuration>PT1H</timeDuration>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <endEvent id="timeoutEnd"/>
+    <endEvent id="done"/>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="work"/>
+    <sequenceFlow id="f2" sourceRef="work" targetRef="done"/>
+    <sequenceFlow id="f3" sourceRef="timerBoundary" targetRef="timeoutEnd"/>
+  </process>
+</definitions>

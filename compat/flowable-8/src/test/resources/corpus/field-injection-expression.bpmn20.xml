@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:flowable="http://flowable.org/bpmn"
+  targetNamespace="http://www.flowable.org/processdef">
+  <process id="fieldInjection" isExecutable="true">
+    <startEvent id="start"/>
+    <serviceTask id="svc" name="Inject" flowable:expression="${true}">
+      <extensionElements>
+        <flowable:field name="payload">
+          <flowable:string>static-value</flowable:string>
+        </flowable:field>
+      </extensionElements>
+    </serviceTask>
+    <endEvent id="end"/>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="svc"/>
+    <sequenceFlow id="f2" sourceRef="svc" targetRef="end"/>
+  </process>
+</definitions>

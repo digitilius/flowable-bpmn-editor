@@ -20,6 +20,46 @@ test.afterEach(() => {
   expect(pageErrors, `page errors: ${pageErrors.join('\n')}`).toEqual([]);
 });
 
+test('directory assignment enables undo and undo reverts selection', async ({ page }) => {
+  await page.goto('/');
+
+  await page.selectOption('#mode-select', 'extended');
+  await page.waitForFunction(
+    () => (window as unknown as { __demoEditor?: unknown }).__demoEditor != null
+  );
+
+  await page.locator('[data-element-id="review"]').click();
+
+  const directorySelect = page.locator('[data-entry-id="app-directory-user"] select');
+  await expect(directorySelect).toBeEnabled({ timeout: 15_000 });
+  await directorySelect.selectOption('jdoe');
+
+  const undoBtn = page.locator('#btn-undo');
+  await expect(undoBtn).toBeEnabled({ timeout: 5_000 });
+  await undoBtn.click();
+
+  await expect(directorySelect).toHaveValue('');
+});
+
+test('russian locale shows translated properties panel groups', async ({ page }) => {
+  await page.goto('/');
+  await page.selectOption('#lang-select', 'ru');
+  await page.waitForFunction(
+    () => (window as unknown as { __demoEditor?: unknown }).__demoEditor != null
+  );
+
+  await page.locator('[data-element-id="review"]').click();
+  await expect(page.locator('#properties')).toContainText('Назначение', { timeout: 10_000 });
+  await expect(page.locator('#properties')).not.toContainText('Assignment');
+
+  await page.selectOption('#sample-select', 'automated');
+  await page.waitForTimeout(400);
+  await page.locator('[data-element-id="syncTask"]').click();
+  await expect(page.locator('#properties')).toContainText('Реализация', { timeout: 10_000 });
+
+  await expect(page.locator('#diag-title')).toHaveText('Диагностика');
+});
+
 test('extended mode directory assignment updates app and flowable assignee', async ({
   page
 }) => {

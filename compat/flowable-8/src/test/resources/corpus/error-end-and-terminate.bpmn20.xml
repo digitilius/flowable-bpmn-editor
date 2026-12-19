@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:flowable="http://flowable.org/bpmn"
+  targetNamespace="http://www.flowable.org/processdef">
+  <error id="businessError" errorCode="BUSINESS"/>
+  <process id="errorTerminate" isExecutable="true">
+    <startEvent id="start"/>
+    <serviceTask id="fail" name="Fail" flowable:expression="${true}"/>
+    <endEvent id="terminateEnd">
+      <terminateEventDefinition/>
+    </endEvent>
+    <boundaryEvent id="errorBoundary" attachedToRef="fail">
+      <errorEventDefinition errorRef="businessError"/>
+    </boundaryEvent>
+    <endEvent id="handled"/>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="fail"/>
+    <sequenceFlow id="f2" sourceRef="fail" targetRef="terminateEnd"/>
+    <sequenceFlow id="f3" sourceRef="errorBoundary" targetRef="handled"/>
+  </process>
+</definitions>

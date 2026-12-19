@@ -9,3 +9,8 @@ modules/flowable-engine/src/test/resources/
 
 Only a small representative subset was copied for compatibility verification in
 Stage 1B; the full test corpus was not vendored.
+
+Stage 2 adds hand-authored fixtures documented in sources.json under
+handAuthoredStage2 (boundary/timer/signal/error/terminate, field injection,
+Activiti namespace sample, CDATA/custom XML). They are original to this repo
+unless otherwise noted in sources.json.

@@ -1,6 +1,6 @@
 package io.flowablebpmn.compat;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.List;
 
@@ -11,20 +11,20 @@ import org.junit.jupiter.api.Test;
 import io.flowablebpmn.compat.support.BpmnSupport;
 
 /**
- * Documents models that round-trip through the editor but fail {@link org.flowable.validation.ProcessValidator} on OSS 8.0.0.
+ * Regression tests for historical compatibility gaps closed in Stage 2.
  */
 class KnownCompatibilityGapsTest {
 
     @Test
-    void demoCallActivitySampleFailsFlowable80ProcessValidation() throws Exception {
+    void demoCallActivityRoundTripPassesProcessValidation() throws Exception {
         for (String resource : List.of(
                 "roundtrip/demo-call-activity-unedited.bpmn20.xml",
                 "roundtrip/demo-call-activity-edited.bpmn20.xml")) {
             BpmnModel model = BpmnSupport.parseClasspathResource(resource);
             List<ValidationError> errors = BpmnSupport.validate(model);
-            assertTrue(
+            assertFalse(
                     BpmnSupport.hasErrors(errors),
-                    () -> resource + " should fail validation until MI/call-activity demo is aligned: " + errors
+                    () -> resource + " should validate after Stage 2 MI fix: " + errors
             );
         }
     }

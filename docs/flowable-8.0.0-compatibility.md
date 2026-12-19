@@ -1,4 +1,4 @@
-# Flowable Open Source 8.0.0 compatibility matrix (Stage 1B)
+# Flowable Open Source 8.0.0 compatibility matrix (Stage 2 / v0.1)
 
 This document reports **observed** compatibility between:
 
@@ -23,7 +23,7 @@ Columns **Read / Write / Edit in panel** refer to the **editor + jylups properti
 | `flowable:candidateStarterUsers/Groups` | moddle | yes | Process group | corpus validates | supported |
 | `flowable:historyLevel` / include-in-history | moddle | yes | Process group | parse only; OSS history levels limited vs commercial | partial |
 | Start event forms (`formKey`, `formProperties`) | yes | yes | Start event / Form groups | corpus + round-trip | supported |
-| Start without start event (invalid) | n/a | n/a | client lint only | **Validator often does not error**; runtime start fails (`InvalidModelValidationTest`) | partial |
+| Start without start event (invalid) | n/a | n/a | **client lint error** | **Validator often does not error**; runtime start fails (`InvalidModelValidationTest`) | partial |
 
 ## 2. User Task
 
@@ -75,7 +75,7 @@ Columns **Read / Write / Edit in panel** refer to the **editor + jylups properti
 | `calledElement` | yes | yes | Call activity group | corpus `call-activity-variables` | supported |
 | In/out parameter mappings | moddle | yes | In/Out mappings groups | corpus validates | supported |
 | `inheritVariables`, fallback/binding attrs | moddle | yes | Call activity group | parse; not all combinations execution-tested | partial |
-| **Demo sample** (MI subprocess + call activity) | yes | yes | yes | **fails `ProcessValidator`** (`KnownCompatibilityGapsTest`) | partial |
+| **Demo sample** (MI subprocess + call activity) | yes | yes | yes | yes (round-trip + `KnownCompatibilityGapsTest`) | supported |
 
 ## 8. Multi-instance
 
@@ -85,7 +85,7 @@ Columns **Read / Write / Edit in panel** refer to the **editor + jylups properti
 | `flowable:collection` / `elementVariable` on activity | moddle | yes | Multi-instance group | corpus MI | supported |
 | `completionCondition` | yes | yes | Multi-instance group | corpus | supported |
 | Variable aggregations (jylups extension) | moddle | yes | Variable aggregations group | parse only | partial |
-| MI on subprocess with collection on **subProcess** element (demo) | exported | yes | yes | **validation errors** | partial |
+| MI collection on **multiInstanceLoopCharacteristics** (demo) | yes | yes | yes | yes + client lint for misplaced attrs | supported |
 
 ## 9. Events
 
@@ -136,27 +136,16 @@ Columns **Read / Write / Edit in panel** refer to the **editor + jylups properti
 
 ---
 
-## Discrepancies & Stage 2 recommendations
+## Discrepancies & gap status (Stage 2)
 
-| ID | Input / model | Flowable 8.0.0 expected | Actual in harness | Recommended fix |
-| --- | --- | --- | --- | --- |
-| GAP-01 | `demo-call-activity-*.bpmn20.xml` — MI attributes on `subProcess` + nested call activity | Valid MI + call activity deployable | `ProcessValidator` errors after editor round-trip | Align demo BPMN with Flowable MI shape (`multiInstanceLoopCharacteristics` holds collection); add editor lint rule |
-| GAP-02 | `invalid/executable-without-start.bpmn20.xml` | Clear designer-time error | `ProcessValidator` passes; `startProcessInstanceByKey` throws | Strengthen client lint (already partial); document; optionally add export-time gate |
-| GAP-03 | Demo service tasks with `flowable:class="com.example.*"` | Runtime delegate on classpath | `FlowableException` on execution | Use expressions in tutorials or document placeholder classes; sample-extension service task is intentional |
-| GAP-04 | jylups moddle vs OSS 8.0.0 | Only OSS-supported attributes | Some moddle fields (event registry, advanced history) are **forward-compatible** with upstream Flowable main | Matrix marks `partial`; add export profile “OSS 8.0.0 strict” in Stage 2 |
-| GAP-05 | Activiti namespace in upstream corpus | Flowable accepts migrated XML | jylups migrates Activiti → Flowable on import (`FlowableXMLModule`) | Document; keep regression tests on migrated exports |
-| GAP-06 | Typed tasks (DMN, CMMN, HTTP, Mail) | Executable only with modules | XML validates; runtime needs optional modules | Document in matrix; panel may edit fields that are deploy-only with extensions |
-
-### Snippet: GAP-01 (demo call activity)
-
-```xml
-<subProcess id="miSub" flowable:collection="${items}" flowable:elementVariable="item">
-  <multiInstanceLoopCharacteristics isSequential="false"/>
-  ...
-</subProcess>
-```
-
-After round-trip this still fails Flowable 8.0.0 validation in `KnownCompatibilityGapsTest` — treat as a **known demo defect**, not an engine regression.
+| ID | Status | Notes |
+| --- | --- | --- |
+| GAP-01 | **Closed** | Demo call-activity sample places `flowable:collection` / `elementVariable` on `multiInstanceLoopCharacteristics`; client lint flags misplaced MI attrs; round-trip fixtures pass `ProcessValidator`. |
+| GAP-02 | **Mitigated** | Executable process without start event surfaces as **client-lint error**; engine validator/runtime behaviour unchanged (`InvalidModelValidationTest`). |
+| GAP-03 | Open | Demo placeholder `flowable:class` values require classpath delegates at runtime — use expressions in tutorials. |
+| GAP-04 | **Mitigated** | Default [Flowable OSS 8.0.0 profile](flowable-oss-8.0.0-profile.md) filters non-OSS panel groups/entries; XML still round-trips. |
+| GAP-05 | **Covered** | Import diagnostics warn on Activiti namespace; corpus `activiti-namespace-migrated.bpmn20.xml` parses/validates on engine 8.0.0. |
+| GAP-06 | Open | Typed tasks (DMN, CMMN, HTTP, Mail) remain `partial`; OSS profile hides several module-specific groups. |
 
 ---
 
@@ -166,7 +155,8 @@ After round-trip this still fails Flowable 8.0.0 validation in `KnownCompatibili
 | --- | --- |
 | `npm run compat:export` | Demo samples + controlled `commandStack` edits exported via `FlowableBpmnEditor` |
 | `RoundTripXmlCompatibilityTest` | Parse + `ProcessValidator` for round-trip + corpus (except documented gaps) |
-| `KnownCompatibilityGapsTest` | Documents call-activity demo validator failure |
+| `KnownCompatibilityGapsTest` | Regression: call-activity demo round-trip validates on 8.0.0 |
+| `EditorXmlPreservationTest` | CDATA, custom xmlns, DI in corpus / extension round-trip XML |
 | `InvalidModelValidationTest` | Broken sequence flow rejected; missing start blocks runtime |
 | `ProcessDeploymentExecutionTest` | Approval, expression service task, external worker job, extension deploy |
 | `ExtensionAndDiPreservationTest` | `app:*` + DI preserved in XML |

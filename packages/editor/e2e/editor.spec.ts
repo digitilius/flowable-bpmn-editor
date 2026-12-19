@@ -25,4 +25,28 @@ test.describe('FlowableBpmnEditor integration', () => {
     });
     expect(result.ok, JSON.stringify(result)).toBe(true);
   });
+
+  test('russian properties panel labels', async ({ page }) => {
+    await page.goto('/');
+    const result = await page.evaluate(async () => {
+      return (
+        window as unknown as {
+          __harness: { runRussianPropertiesPanel: () => Promise<{ ok: boolean }> };
+        }
+      ).__harness.runRussianPropertiesPanel();
+    });
+    expect(result.ok, JSON.stringify(result)).toBe(true);
+  });
+
+  test('failed import does not corrupt diagram', async ({ page }) => {
+    await page.goto('/');
+    const result = await page.evaluate(async () => {
+      return (
+        window as unknown as {
+          __harness: { runImportRollback: () => Promise<{ ok: boolean }> };
+        }
+      ).__harness.runImportRollback();
+    });
+    expect(result.ok, JSON.stringify(result)).toBe(true);
+  });
 });
