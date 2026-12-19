@@ -13,7 +13,6 @@ export function DirectoryUserSelect(props: {
 }) {
   const { element, id } = props;
   const commandStack = useService('commandStack');
-  const debounce = useService('debounceInput');
   const translate = useService('translate');
   const directory = useService('sampleDirectoryService') as SampleDirectoryService;
 
@@ -21,9 +20,7 @@ export function DirectoryUserSelect(props: {
   const currentId = (bo.directoryUserId as string | undefined) ?? '';
 
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [options, setOptions] = useState<Array<{ value: string; label: string }>>([
-    { value: '', label: '… loading directory …' }
-  ]);
+  const [options, setOptions] = useState<Array<{ value: string; label: string }>>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,25 +54,32 @@ export function DirectoryUserSelect(props: {
     };
   }, [directory, translate]);
 
-  if (status === 'loading') {
-    return jsx('div', { class: 'bio-properties-panel-entry', children: translate('Loading directory…') });
-  }
-
-  if (status === 'error') {
-    return jsx('div', {
-      class: 'bio-properties-panel-error',
-      children: errorMessage ?? translate('Directory unavailable')
-    });
-  }
+  const getOptions = () => {
+    if (status === 'loading') {
+      return [{ value: '', label: translate('Loading directory…') }];
+    }
+    if (status === 'error') {
+      return [
+        {
+          value: '',
+          label: errorMessage ?? translate('Directory unavailable')
+        }
+      ];
+    }
+    return options;
+  };
 
   return jsx(SelectEntry, {
     id,
     element,
     label: translate('Directory user'),
-    debounce,
-    value: currentId,
-    getOptions: () => options,
+    disabled: status !== 'ready',
+    getOptions,
+    getValue: () => currentId,
     setValue: (value: string) => {
+      if (status !== 'ready') {
+        return;
+      }
       const label = directory.resolveLabel(value);
       commandStack.execute('element.updateModdleProperties', {
         element,

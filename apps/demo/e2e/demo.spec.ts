@@ -20,6 +20,48 @@ test.afterEach(() => {
   expect(pageErrors, `page errors: ${pageErrors.join('\n')}`).toEqual([]);
 });
 
+test('extended mode directory assignment updates app and flowable assignee', async ({
+  page
+}) => {
+  await page.goto('/');
+
+  await page.selectOption('#mode-select', 'extended');
+  await page.waitForFunction(
+    () => (window as unknown as { __demoEditor?: unknown }).__demoEditor != null
+  );
+
+  await page.locator('[data-element-id="review"]').click();
+
+  const directorySelect = page.locator('[data-entry-id="app-directory-user"] select');
+  await expect(directorySelect).toBeVisible({ timeout: 15_000 });
+  await expect(directorySelect).toBeEnabled({ timeout: 15_000 });
+  await expect(directorySelect.locator('option')).toHaveCount(4, { timeout: 15_000 });
+
+  await directorySelect.selectOption('jdoe');
+
+  const xml = await page.evaluate(async () => {
+    const editor = (window as unknown as { __demoEditor: { exportXML: () => Promise<string> } })
+      .__demoEditor;
+    return editor.exportXML();
+  });
+
+  expect(xml).toContain('app:directoryUserId="jdoe"');
+  expect(xml).toContain('app:directoryUserLabel="Jane Doe"');
+  expect(xml).toContain('flowable:assignee="${jdoe}"');
+});
+
+test('initial load matches default sample selection', async ({ page }) => {
+  await page.goto('/');
+
+  await page.waitForFunction(
+    () => (window as unknown as { __demoEditor?: unknown }).__demoEditor != null
+  );
+
+  await expect(page.locator('#sample-select')).toHaveValue('simple-approval');
+  await expect(page.locator('[data-element-id="review"]')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('[data-element-id="start"]')).toBeVisible();
+});
+
 test('demo stand smoke', async ({ page }) => {
   await page.goto('/');
 

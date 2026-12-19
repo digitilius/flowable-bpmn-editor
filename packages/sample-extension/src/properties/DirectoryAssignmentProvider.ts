@@ -1,6 +1,4 @@
-import {
-  Group
-} from '@bpmn-io/properties-panel';
+import { Group, isSelectEntryEdited } from '@bpmn-io/properties-panel';
 
 import { is } from 'bpmn-js/lib/util/ModelUtil.js';
 
@@ -36,11 +34,12 @@ class DirectoryAssignmentProvider {
         id: SAMPLE_ASSIGNMENT_GROUP_ID,
         label: this.translate('Directory assignment'),
         component: Group,
+        shouldOpen: true,
         entries: [
           {
             id: 'app-directory-user',
             component: DirectoryUserSelect,
-            isEdited: () => true
+            isEdited: isSelectEntryEdited
           }
         ]
       };
