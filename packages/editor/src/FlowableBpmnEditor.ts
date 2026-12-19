@@ -275,7 +275,7 @@ export class FlowableBpmnEditor {
     eventBus.on('commandStack.changed', 500, () => {
       this.dirty = true;
       this.events.emit('changed');
-      this.emitHistoryChanged();
+      queueMicrotask(() => this.emitHistoryChanged());
       void this.refreshDiagnostics();
     });
 

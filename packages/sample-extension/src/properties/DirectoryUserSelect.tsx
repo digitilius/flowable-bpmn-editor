@@ -12,14 +12,18 @@ export function DirectoryUserSelect(props: {
   id: string;
 }) {
   const { element, id } = props;
-  const commandStack = useService('commandStack');
+  const modeling = useService('modeling') as {
+    updateProperties: (el: unknown, props: Record<string, unknown>) => void;
+  };
+  const eventBus = useService('eventBus') as {
+    on: (e: string, p: number, fn: () => void) => void;
+    off: (e: string, fn: () => void) => void;
+  };
   const translate = useService('translate');
   const directory = useService('sampleDirectoryService') as SampleDirectoryService;
 
-  const bo = element.businessObject;
-  const currentId = (bo.directoryUserId as string | undefined) ?? '';
-
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [, setRevision] = useState(0);
   const [options, setOptions] = useState<Array<{ value: string; label: string }>>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -54,6 +58,12 @@ export function DirectoryUserSelect(props: {
     };
   }, [directory, translate]);
 
+  useEffect(() => {
+    const bump = () => setRevision((n) => n + 1);
+    eventBus.on('commandStack.changed', 500, bump);
+    return () => eventBus.off('commandStack.changed', bump);
+  }, [eventBus]);
+
   const getOptions = () => {
     if (status === 'loading') {
       return [{ value: '', label: translate('Loading directory…') }];
@@ -75,20 +85,17 @@ export function DirectoryUserSelect(props: {
     label: translate('Directory user'),
     disabled: status !== 'ready',
     getOptions,
-    getValue: () => currentId,
+    getValue: () =>
+      (element.businessObject.directoryUserId as string | undefined) ?? '',
     setValue: (value: string) => {
       if (status !== 'ready') {
         return;
       }
       const label = directory.resolveLabel(value);
-      commandStack.execute('element.updateModdleProperties', {
-        element,
-        moddleElement: bo,
-        properties: {
-          directoryUserId: value || undefined,
-          directoryUserLabel: label || undefined,
-          assignee: value ? `\${${value}}` : undefined
-        }
+      modeling.updateProperties(element, {
+        directoryUserId: value || undefined,
+        directoryUserLabel: label || undefined,
+        assignee: value ? `\${${value}}` : undefined
       });
     }
   });
