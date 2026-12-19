@@ -215,6 +215,11 @@ async function mountEditor(refs: UiRefs) {
   editor.on('changed', onHistoryRefresh);
   editor.on('historyChanged', onHistoryRefresh);
 
+  const eventBus = instance.get<{
+    on(event: string, priority: number, fn: () => void): void;
+  }>('eventBus');
+  eventBus.on('commandStack.changed', 2000, onHistoryRefresh);
+
   editor.on('diagnostics', (payload) => {
     const diagnostics = (payload as { diagnostics: Diagnostic[] }).diagnostics;
     renderDiagnostics(refs.diagnosticsList, diagnostics);

@@ -10,7 +10,12 @@
     <subProcess id="miSub" name="MI subprocess">
       <multiInstanceLoopCharacteristics isSequential="false" flowable:collection="${items}" flowable:elementVariable="item"/>
       <startEvent id="subStart"/>
-      <callActivity id="callChild" name="Call child" calledElement="childProcess"/>
+      <callActivity id="callChild" name="Call child" calledElement="childProcess">
+        <extensionElements>
+          <flowable:in source="${item}" target="item"/>
+          <flowable:out source="result" target="itemResult"/>
+        </extensionElements>
+      </callActivity>
       <endEvent id="subEnd"/>
       <sequenceFlow id="sf1" sourceRef="subStart" targetRef="callChild"/>
       <sequenceFlow id="sf2" sourceRef="callChild" targetRef="subEnd"/>
@@ -29,21 +34,38 @@
   <bpmndi:BPMNDiagram id="BPMNDiagram_parent">
     <bpmndi:BPMNPlane id="BPMNPlane_parent" bpmnElement="parentProcess">
       <bpmndi:BPMNShape id="ps" bpmnElement="start">
-        <omgdc:Bounds x="100" y="180" width="36" height="36"/>
+        <omgdc:Bounds x="100" y="200" width="36" height="36"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="pmi" bpmnElement="miSub" isExpanded="true">
-        <omgdc:Bounds x="200" y="80" width="420" height="240"/>
+        <omgdc:Bounds x="200" y="60" width="480" height="280"/>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pss" bpmnElement="subStart">
+        <omgdc:Bounds x="230" y="170" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pcall" bpmnElement="callChild">
+        <omgdc:Bounds x="320" y="148" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pse" bpmnElement="subEnd">
+        <omgdc:Bounds x="500" y="170" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="psf1" bpmnElement="sf1">
+        <omgdi:waypoint x="266" y="188"/>
+        <omgdi:waypoint x="320" y="188"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="psf2" bpmnElement="sf2">
+        <omgdi:waypoint x="440" y="188"/>
+        <omgdi:waypoint x="500" y="188"/>
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="pe" bpmnElement="end">
-        <omgdc:Bounds x="700" y="180" width="36" height="36"/>
+        <omgdc:Bounds x="740" y="200" width="36" height="36"/>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="pf1" bpmnElement="f1">
-        <omgdi:waypoint x="136" y="198"/>
-        <omgdi:waypoint x="200" y="198"/>
+        <omgdi:waypoint x="136" y="218"/>
+        <omgdi:waypoint x="200" y="218"/>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="pf2" bpmnElement="f2">
-        <omgdi:waypoint x="620" y="198"/>
-        <omgdi:waypoint x="700" y="198"/>
+        <omgdi:waypoint x="680" y="218"/>
+        <omgdi:waypoint x="740" y="218"/>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

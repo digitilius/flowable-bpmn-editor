@@ -27,7 +27,12 @@ describe('locale', () => {
       'Form',
       'Localization',
       'General',
-      'Documentation'
+      'Documentation',
+      'User Task',
+      'Service Task',
+      'No Issues',
+      'Owner',
+      'Directory assignment'
     ] as const;
     const ru = BUILT_IN_TRANSLATIONS.ru;
     for (const key of required) {

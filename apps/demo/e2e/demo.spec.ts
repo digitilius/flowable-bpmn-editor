@@ -20,7 +20,7 @@ test.afterEach(() => {
   expect(pageErrors, `page errors: ${pageErrors.join('\n')}`).toEqual([]);
 });
 
-test('directory assignment enables undo and undo reverts selection', async ({ page }) => {
+test('extended extension sample directory user enables undo and revert', async ({ page }) => {
   await page.goto('/');
 
   await page.selectOption('#mode-select', 'extended');
@@ -28,17 +28,22 @@ test('directory assignment enables undo and undo reverts selection', async ({ pa
     () => (window as unknown as { __demoEditor?: unknown }).__demoEditor != null
   );
 
-  await page.locator('[data-element-id="review"]').click();
+  await page.selectOption('#sample-select', 'extension');
+  await page.waitForTimeout(400);
+
+  await page.locator('[data-element-id="assignTask"]').click();
 
   const directorySelect = page.locator('[data-entry-id="app-directory-user"] select');
   await expect(directorySelect).toBeEnabled({ timeout: 15_000 });
-  await directorySelect.selectOption('jdoe');
+  await expect(directorySelect).toHaveValue('jdoe');
+
+  await directorySelect.selectOption('jsmith');
 
   const undoBtn = page.locator('#btn-undo');
   await expect(undoBtn).toBeEnabled({ timeout: 5_000 });
   await undoBtn.click();
 
-  await expect(directorySelect).toHaveValue('');
+  await expect(directorySelect).toHaveValue('jdoe');
 });
 
 test('russian locale shows translated properties panel groups', async ({ page }) => {
@@ -48,16 +53,40 @@ test('russian locale shows translated properties panel groups', async ({ page })
     () => (window as unknown as { __demoEditor?: unknown }).__demoEditor != null
   );
 
-  await page.locator('[data-element-id="review"]').click();
-  await expect(page.locator('#properties')).toContainText('Назначение', { timeout: 10_000 });
+  await expect(page.locator('.bjsl-button')).toContainText('Нет проблем', { timeout: 15_000 });
+
+  await page.selectOption('#mode-select', 'extended');
+  await page.waitForTimeout(400);
+  await page.selectOption('#sample-select', 'extension');
+  await page.waitForTimeout(400);
+
+  await page.locator('[data-element-id="assignTask"]').click();
+
+  const header = page.locator('.bio-properties-panel-header-type');
+  await expect(header).toContainText('Пользовательская задача', { timeout: 10_000 });
+  await expect(header).not.toContainText('USER TASK');
+
+  await expect(page.locator('#properties')).toContainText('Назначение из справочника', {
+    timeout: 10_000
+  });
   await expect(page.locator('#properties')).not.toContainText('Assignment');
 
-  await page.selectOption('#sample-select', 'automated');
-  await page.waitForTimeout(400);
-  await page.locator('[data-element-id="syncTask"]').click();
-  await expect(page.locator('#properties')).toContainText('Реализация', { timeout: 10_000 });
+  const englishLabel = page.locator('#properties label').filter({ hasText: /^Owner$/ });
+  await expect(englishLabel).toHaveCount(0);
+
+  const ownerEntry = page.locator('[data-entry-id="flowable-owner"]');
+  if (await ownerEntry.count()) {
+    await expect(ownerEntry).toContainText('Владелец');
+  }
 
   await expect(page.locator('#diag-title')).toHaveText('Диагностика');
+});
+
+test('call activity sample shows call activity shape in subprocess', async ({ page }) => {
+  await page.goto('/');
+  await page.selectOption('#sample-select', 'call-activity');
+  await page.waitForTimeout(500);
+  await expect(page.locator('[data-element-id="callChild"]')).toBeVisible({ timeout: 10_000 });
 });
 
 test('extended mode directory assignment updates app and flowable assignee', async ({
@@ -70,7 +99,9 @@ test('extended mode directory assignment updates app and flowable assignee', asy
     () => (window as unknown as { __demoEditor?: unknown }).__demoEditor != null
   );
 
-  await page.locator('[data-element-id="review"]').click();
+  await page.selectOption('#sample-select', 'extension');
+  await page.waitForTimeout(400);
+  await page.locator('[data-element-id="assignTask"]').click();
 
   const directorySelect = page.locator('[data-entry-id="app-directory-user"] select');
   await expect(directorySelect).toBeVisible({ timeout: 15_000 });
