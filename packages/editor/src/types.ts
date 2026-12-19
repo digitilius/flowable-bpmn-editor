@@ -12,13 +12,16 @@ export type LocaleConfig =
 
 export type DiagnosticSeverity = 'error' | 'warning' | 'info';
 
+/** Single validation or import advisory tied optionally to a diagram element. */
 export interface Diagnostic {
   severity: DiagnosticSeverity;
   source: 'client-lint' | 'external' | 'import';
   message: string;
+  /** When set, use {@link FlowableBpmnEditor.focusElement} from UI click handlers. */
   elementId?: string;
 }
 
+/** Outcome of {@link FlowableBpmnEditor.importXML} / {@link FlowableBpmnEditor.createNewDiagram}. */
 export interface ImportResult {
   warnings: Diagnostic[];
   errors: Diagnostic[];
@@ -67,11 +70,13 @@ export interface FlowableBpmnEditorOptions {
 }
 
 export interface CreateNewDiagramOptions {
+  /** BPMN process id (default from jylups helper). */
   processId?: string;
   processName?: string;
 }
 
 export interface ExportXMLOptions {
+  /** Pretty-print XML (default `true`). */
   format?: boolean;
 }
 

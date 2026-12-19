@@ -1,3 +1,11 @@
+/**
+ * Public API of the `flowable-bpmn-editor` package.
+ *
+ * Import styles separately, for example:
+ * `import 'flowable-bpmn-editor/styles.css'`
+ *
+ * Final npm package name and SDK license will be set before publication.
+ */
 export { FlowableBpmnEditor } from './FlowableBpmnEditor.js';
 
 export type {
