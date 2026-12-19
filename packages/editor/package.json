@@ -4,6 +4,10 @@
   "description": "Embeddable BPMN 2.0 editor for Flowable Open Source 8.0.0",
   "type": "module",
   "license": "MIT",
+  "sideEffects": [
+    "*.css",
+    "**/*.css"
+  ],
   "main": "./dist/flowable-bpmn-editor.cjs",
   "module": "./dist/flowable-bpmn-editor.js",
   "types": "./dist/index.d.ts",
@@ -19,7 +23,8 @@
     "dist"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.styles.config.ts && rm -f dist/styles-bundle.js",
+    "prepublishOnly": "node -e \"console.error('npm publish is disabled until the SDK license and final package name are agreed.'); process.exit(1)\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run && playwright test",
     "test:unit": "vitest run",

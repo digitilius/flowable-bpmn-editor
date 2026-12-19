@@ -16,6 +16,22 @@ import { groupLabelTranslateModule } from './locale/groupLabelModule.js';
 import { runClientLint } from './lint/clientLint.js';
 import { createFlowableOss80ProfileModule } from './profile/flowableOss80Profile.js';
 
+/**
+ * Embeddable BPMN modeler for Flowable Open Source 8.0.0.
+ *
+ * Wraps `@jylups/flowable-bpmn-js` with a stable host API: import/export, undo stack,
+ * diagnostics, locale, OSS 8.0.0 properties profile, and extension hooks via
+ * `additionalModules` / `moddleExtensions`.
+ *
+ * @example
+ * ```ts
+ * const editor = new FlowableBpmnEditor({
+ *   container: document.getElementById('canvas')!,
+ *   propertiesPanelContainer: document.getElementById('properties')!,
+ * });
+ * await editor.createNewDiagram();
+ * ```
+ */
 export class FlowableBpmnEditor {
   private modeler: Modeler | null = null;
   private readonly options: FlowableBpmnEditorOptions;
@@ -25,6 +41,7 @@ export class FlowableBpmnEditor {
   private lastDiagnostics: Diagnostic[] = [];
   private readonly dataProviders: Record<string, unknown>;
 
+  /** Creates an editor instance. The bpmn.io “Powered by” logo remains visible on the canvas. */
   constructor(options: FlowableBpmnEditorOptions) {
     this.options = options;
     this.dataProviders = { ...(options.dataProviders ?? {}) };
@@ -65,6 +82,15 @@ export class FlowableBpmnEditor {
     return this.dataProviders[key] as T | undefined;
   }
 
+  /**
+   * Subscribe to editor events. Returns an unsubscribe function.
+   *
+   * - `changed` — diagram content mutated
+   * - `historyChanged` — `{ canUndo, canRedo }`
+   * - `selectionChanged` — `{ selection: string[] }`
+   * - `import` — `{ warnings, errors }`
+   * - `diagnostics` — `{ diagnostics }`
+   */
   on(
     event: EditorEvent,
     handler: (payload?: unknown) => void
@@ -72,12 +98,17 @@ export class FlowableBpmnEditor {
     return this.events.on(event, handler);
   }
 
+  /** Replaces the diagram with a new executable process and empty canvas. */
   async createNewDiagram(options?: CreateNewDiagramOptions): Promise<ImportResult> {
     this.assertAlive();
     const xml = createNewDiagramXML(options ?? {});
     return this.importXML(xml);
   }
 
+  /**
+   * Loads BPMN 2.0 XML. On parse failure the previous diagram is restored when possible.
+   * Emits advisory warnings from {@link analyzeImportXml} before calling bpmn-js.
+   */
   async importXML(xml: string): Promise<ImportResult> {
     this.assertAlive();
     const warnings: Diagnostic[] = [];
@@ -122,6 +153,7 @@ export class FlowableBpmnEditor {
     }
   }
 
+  /** Serializes the current diagram to BPMN 2.0 XML. */
   async exportXML(options?: ExportXMLOptions): Promise<string> {
     this.assertAlive();
     const { xml } = await this.modeler!.saveXML({
@@ -133,6 +165,7 @@ export class FlowableBpmnEditor {
     return xml;
   }
 
+  /** Renders the current diagram to an SVG string. */
   async exportSVG(): Promise<string> {
     this.assertAlive();
     const { svg } = await this.modeler!.saveSVG();
@@ -167,6 +200,7 @@ export class FlowableBpmnEditor {
     }
   }
 
+  /** Selects an element and zooms the canvas to fit it (e.g. from a diagnostics click handler). */
   focusElement(id: string): void {
     this.assertAlive();
     const elementRegistry = this.modeler!.get<{ get(id: string): unknown }>(
@@ -233,6 +267,7 @@ export class FlowableBpmnEditor {
     this.dirty = false;
   }
 
+  /** Runs client lint and configured {@link ExternalValidator}s; returns merged diagnostics. */
   async validate(): Promise<Diagnostic[]> {
     this.assertAlive();
     await this.refreshDiagnostics();
@@ -243,6 +278,10 @@ export class FlowableBpmnEditor {
     return [...this.lastDiagnostics];
   }
 
+  /**
+   * Tears down the modeler, clears container DOM, and unsubscribes all `on()` listeners.
+   * Further method calls throw until a new instance is created.
+   */
   destroy(): void {
     if (this.destroyed) {
       return;

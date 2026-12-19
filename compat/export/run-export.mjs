@@ -33,41 +33,84 @@ function killVite(child) {
   }
 }
 
+const VITE_URL = 'http://127.0.0.1:5197/';
+const VITE_READY_TIMEOUT_MS = 60_000;
+const VITE_POLL_MS = 200;
+
 function startVite() {
   return new Promise((resolvePromise, reject) => {
+    let settled = false;
+    let log = '';
+    const appendLog = (chunk) => {
+      log += chunk.toString();
+    };
+
     const child = spawn(
       process.execPath,
       [viteBin, '--config', resolve(__dirname, 'vite.config.ts')],
       {
         cwd: repoRoot,
         stdio: ['ignore', 'pipe', 'pipe'],
-        detached: process.platform !== 'win32'
+        detached: process.platform !== 'win32',
+        env: {
+          ...process.env,
+          NO_COLOR: '1',
+          FORCE_COLOR: '0'
+        }
       }
     );
 
-    let resolved = false;
-    let log = '';
-    const onData = (chunk) => {
-      const text = chunk.toString();
-      log += text;
-      if (text.includes('127.0.0.1:5197')) {
-        resolved = true;
-        resolvePromise(child);
+    child.stdout.on('data', appendLog);
+    child.stderr.on('data', appendLog);
+
+    const fail = (message) => {
+      if (settled) {
+        return;
       }
+      settled = true;
+      clearInterval(pollTimer);
+      clearTimeout(timeoutTimer);
+      killVite(child);
+      reject(
+        new Error(
+          `${message}\n--- vite stdout/stderr ---\n${log || '(empty)'}`
+        )
+      );
     };
-    child.stdout.on('data', onData);
-    child.stderr.on('data', onData);
-    child.on('exit', (code) => {
-      if (!resolved) {
-        reject(new Error(`Vite exited with ${code}\n${log}`));
+
+    const succeed = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearInterval(pollTimer);
+      clearTimeout(timeoutTimer);
+      resolvePromise(child);
+    };
+
+    child.on('exit', (code, signal) => {
+      if (!settled) {
+        fail(`Vite exited before ready (code=${code ?? 'null'}, signal=${signal ?? 'null'})`);
       }
     });
-    setTimeout(() => {
-      if (!resolved) {
-        killVite(child);
-        reject(new Error('Timed out waiting for Vite dev server'));
+
+    const timeoutTimer = setTimeout(() => {
+      fail('Timed out waiting for Vite dev server');
+    }, VITE_READY_TIMEOUT_MS);
+
+    const pollTimer = setInterval(async () => {
+      if (settled) {
+        return;
       }
-    }, 60_000);
+      try {
+        const res = await fetch(VITE_URL, { redirect: 'manual' });
+        if (res.status === 200) {
+          succeed();
+        }
+      } catch {
+        /* not listening yet */
+      }
+    }, VITE_POLL_MS);
   });
 }
 

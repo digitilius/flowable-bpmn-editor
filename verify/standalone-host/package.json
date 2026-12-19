@@ -1,0 +1,19 @@
+{
+  "name": "flowable-bpmn-editor-standalone-verify",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "flowable-bpmn-editor": "0.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "typescript": "5.7.2",
+    "vite": "6.0.3"
+  }
+}

@@ -63,33 +63,85 @@ async function runCoreLifecycle(): Promise<HarnessResult> {
 
 async function runTwoInstances(): Promise<HarnessResult> {
   const c1 = document.createElement('div');
-  c1.style.cssText = 'width:400px;height:400px';
+  c1.style.cssText = 'width:480px;height:420px';
+  c1.dataset.editor = 'a';
   const p1 = document.createElement('div');
+  p1.dataset.panel = 'a';
   const c2 = document.createElement('div');
-  c2.style.cssText = 'width:400px;height:400px';
+  c2.style.cssText = 'width:480px;height:420px';
+  c2.dataset.editor = 'b';
   const p2 = document.createElement('div');
+  p2.dataset.panel = 'b';
   document.body.append(c1, p1, c2, p2);
 
   const e1 = new FlowableBpmnEditor({ container: c1, propertiesPanelContainer: p1 });
   const e2 = new FlowableBpmnEditor({ container: c2, propertiesPanelContainer: p2, locale: 'ru' });
 
-  await e1.createNewDiagram({ processId: 'one' });
-  await e2.createNewDiagram({ processId: 'two' });
+  try {
+    await e1.createNewDiagram({ processId: 'editorA', processName: 'Editor A' });
+    await e2.createNewDiagram({ processId: 'editorB', processName: 'Editor B' });
 
-  const xml1 = await e1.exportXML({ format: false });
-  const xml2 = await e2.exportXML({ format: false });
+    const startB = e2
+      .get<{ getAll: () => Array<{ id: string; type: string }> }>('elementRegistry')
+      .getAll()
+      .find((el) => el.type === 'bpmn:StartEvent');
+    if (!startB) {
+      return { ok: false, error: 'editor B missing start' };
+    }
 
-  e1.destroy();
-  e2.destroy();
-  c1.remove();
-  p1.remove();
-  c2.remove();
-  p2.remove();
+    e2.selectElement(startB.id);
+    if (!e2.getSelection().includes(startB.id) || e1.getSelection().length > 0) {
+      return { ok: false, error: 'selection leaked across instances' };
+    }
 
-  if (!xml1.includes('one') || !xml2.includes('two') || xml1.includes('two')) {
-    return { ok: false, error: 'instances not isolated', details: { xml1, xml2 } };
+    const modeling = e1.get<{ updateProperties: (el: unknown, p: object) => void }>('modeling');
+    const processA = e1.get<{ get: (id: string) => unknown }>('elementRegistry').get('editorA');
+    modeling.updateProperties(processA, { name: 'Mutated in A only' });
+
+    if (!e1.canUndo() || e2.canUndo()) {
+      return { ok: false, error: 'undo stack shared or missing after edit in A' };
+    }
+
+    e1.undo();
+    if (e1.canUndo() || e2.canUndo()) {
+      return { ok: false, error: 'undo in A affected B history' };
+    }
+
+    const xmlBBeforeDestroy = await e2.exportXML({ format: false });
+    if (!xmlBBeforeDestroy.includes('editorB')) {
+      return { ok: false, error: 'editor B model changed when editing A' };
+    }
+
+    e1.destroy();
+    if (c1.children.length > 0) {
+      return { ok: false, error: 'destroy did not clear editor A DOM' };
+    }
+
+    e2
+      .get<{ updateProperties: (el: unknown, p: object) => void }>('modeling')
+      .updateProperties(
+        e2.get<{ get: (id: string) => unknown }>('elementRegistry').get('editorB'),
+        { name: 'B still works after A destroyed' }
+      );
+
+    const xmlB = await e2.exportXML({ format: false });
+    const svgB = await e2.exportSVG();
+  if (!xmlB.includes('editorB') || !svgB.includes('<svg')) {
+      return { ok: false, error: 'editor B broken after destroying A', details: { xmlB } };
+    }
+
+    e2.destroy();
+    return { ok: true };
+  } catch (error) {
+    e1.destroy();
+    e2.destroy();
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  } finally {
+    c1.remove();
+    p1.remove();
+    c2.remove();
+    p2.remove();
   }
-  return { ok: true };
 }
 
 async function runExtension(): Promise<HarnessResult> {
