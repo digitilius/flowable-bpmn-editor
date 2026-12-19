@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 import org.flowable.bpmn.model.BpmnModel;
@@ -19,11 +18,6 @@ import org.junit.jupiter.api.TestFactory;
 import io.flowablebpmn.compat.support.BpmnSupport;
 
 class RoundTripXmlCompatibilityTest {
-
-    private static final Set<String> KNOWN_VALIDATION_GAPS = Set.of(
-            "roundtrip/demo-call-activity-unedited.bpmn20.xml",
-            "roundtrip/demo-call-activity-edited.bpmn20.xml"
-    );
 
     @TestFactory
     @DisplayName("Editor demo round-trip fixtures validate on Flowable 8.0.0")
@@ -52,7 +46,6 @@ class RoundTripXmlCompatibilityTest {
             return paths
                     .filter(path -> path.toString().endsWith(".bpmn20.xml"))
                     .map(path -> directory.getFileName() + "/" + path.getFileName())
-                    .filter(resource -> !KNOWN_VALIDATION_GAPS.contains(resource))
                     .sorted()
                     .toList();
         }

@@ -2,8 +2,8 @@
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:flowable="http://flowable.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://www.flowable.org/processdef">
   <process id="parentProcess" name="Parent with call activity" isExecutable="true">
     <startEvent id="start" />
-    <subProcess id="miSub" name="MI subprocess" flowable:collection="${items}" flowable:elementVariable="item">
-      <multiInstanceLoopCharacteristics isSequential="false" />
+    <subProcess id="miSub" name="MI subprocess">
+      <multiInstanceLoopCharacteristics flowable:collection="${items}" flowable:elementVariable="item" isSequential="false" />
       <startEvent id="subStart" />
       <callActivity id="callChild" name="Call child" calledElement="childProcess" />
       <endEvent id="subEnd" />

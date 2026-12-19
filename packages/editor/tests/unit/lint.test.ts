@@ -16,13 +16,14 @@ describe('runClientLint', () => {
               flowElements: [{ $type: 'bpmn:EndEvent' }]
             }
           }
-        ]
+        ],
+        get: () => undefined
       }
     });
     expect(diagnostics.some((d) => d.severity === 'error')).toBe(true);
   });
 
-  it('warns on service task without implementation', () => {
+  it('errors on service task without implementation', () => {
     const diagnostics = runClientLint({
       elementRegistry: {
         getAll: () => [
@@ -31,9 +32,51 @@ describe('runClientLint', () => {
             type: 'bpmn:ServiceTask',
             businessObject: { id: 'Task_1', name: 'Sync' }
           }
-        ]
+        ],
+        get: () => undefined
       }
     });
-    expect(diagnostics.some((d) => d.message.includes('implementation'))).toBe(true);
+    expect(diagnostics.some((d) => d.severity === 'error' && d.message.includes('implementation'))).toBe(
+      true
+    );
+  });
+
+  it('errors when MI collection is on activity instead of loop characteristics', () => {
+    const diagnostics = runClientLint({
+      elementRegistry: {
+        getAll: () => [
+          {
+            id: 'Sub_1',
+            type: 'bpmn:SubProcess',
+            businessObject: {
+              id: 'Sub_1',
+              collection: '${items}',
+              loopCharacteristics: {
+                $type: 'bpmn:MultiInstanceLoopCharacteristics',
+                isSequential: false
+              }
+            }
+          }
+        ],
+        get: () => undefined
+      }
+    });
+    expect(diagnostics.some((d) => d.message.includes('multiInstanceLoopCharacteristics'))).toBe(true);
+  });
+
+  it('errors on call activity without called element', () => {
+    const diagnostics = runClientLint({
+      elementRegistry: {
+        getAll: () => [
+          {
+            id: 'Call_1',
+            type: 'bpmn:CallActivity',
+            businessObject: { id: 'Call_1' }
+          }
+        ],
+        get: () => undefined
+      }
+    });
+    expect(diagnostics.some((d) => d.message.includes('called element'))).toBe(true);
   });
 });

@@ -13,5 +13,13 @@
     "event-based-gateway-message-timer.bpmn20.xml": "org/flowable/engine/test/bpmn/gateway/EventBasedGatewayTest.testCatchSignalAndMessageAndTimer.bpmn20.xml",
     "user-task-assignee-extension.bpmn20.xml": "org/flowable/engine/test/bpmn/usertask/TaskAssignmentExtensionsTest.testAssigneeExtension.bpmn20.xml",
     "execution-listeners-process.bpmn20.xml": "org/flowable/examples/bpmn/executionlistener/ExecutionListenersProcess.bpmn20.xml"
+  },
+  "handAuthoredStage2": {
+    "boundary-timer-intermediate.bpmn20.xml": "Stage 2 harness — boundary timer on user task",
+    "signal-intermediate-catch.bpmn20.xml": "Stage 2 harness — intermediate signal catch",
+    "error-end-and-terminate.bpmn20.xml": "Stage 2 harness — error boundary and terminate end",
+    "field-injection-expression.bpmn20.xml": "Stage 2 harness — flowable:field injection on service task",
+    "activiti-namespace-migrated.bpmn20.xml": "Stage 2 harness — Activiti namespace attributes (engine parse)",
+    "cdata-condition-gateway.bpmn20.xml": "Stage 2 harness — CDATA conditions and custom xmlns"
   }
 }

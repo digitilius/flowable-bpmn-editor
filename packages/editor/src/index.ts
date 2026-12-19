@@ -9,6 +9,7 @@ export type {
   EditorEventHandler,
   ExportXMLOptions,
   ExternalValidator,
+  FlowableOss80ProfileOptions,
   FlowableBpmnEditorOptions,
   ImportResult,
   Locale,
@@ -21,4 +22,10 @@ export {
 } from './types.js';
 
 export { BUILT_IN_TRANSLATIONS, createTranslateModule } from './locale/translateModule.js';
+export {
+  createFlowableOss80ProfileModule,
+  FLOWABLE_OSS_80_HIDDEN_GROUP_IDS,
+  FLOWABLE_OSS_80_HIDDEN_ENTRY_IDS
+} from './profile/flowableOss80Profile.js';
+export { analyzeImportXml } from './import/importAnalysis.js';
 export { runClientLint } from './lint/clientLint.js';

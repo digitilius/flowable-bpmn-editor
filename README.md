@@ -1,6 +1,6 @@
 # Flowable BPMN Editor
 
-> **Status:** Stage 1A + **Stage 1B** — embeddable editor library, demo stand, and Flowable OSS **8.0.0** Java compatibility harness with [compatibility matrix](docs/flowable-8.0.0-compatibility.md).
+> **Status:** **Stage 2 (v0.1 functional completeness)** — embeddable editor library, demo stand, RU localization, OSS 8.0.0 panel profile, and Flowable **8.0.0** Java compatibility harness with [compatibility matrix](docs/flowable-8.0.0-compatibility.md).
 
 Embeddable JavaScript/TypeScript library for creating and editing **executable BPMN 2.0** models targeting **Flowable Open Source 8.0.0**, built on [bpmn.io](https://bpmn.io) (`bpmn-js`, `diagram-js`, `bpmn-moddle`) and the pinned [`@jylups/*`](https://www.npmjs.com/org/jylups) Flowable integration packages.
 
@@ -121,4 +121,4 @@ Library license for publication is **to be agreed** before npm release. Third-pa
 
 ## Roadmap
 
-- **Stage 2:** Address documented gaps (strict OSS 8.0.0 export profile, demo sample fixes, optional feature modules).
+- **Stage 3+:** Optional typed-task modules, stricter export gates, additional locales.

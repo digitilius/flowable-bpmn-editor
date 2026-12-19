@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:flowable="http://flowable.org/bpmn"
+  xmlns:custom="http://example.com/custom"
+  targetNamespace="http://www.flowable.org/processdef">
+  <process id="cdataGateway" isExecutable="true" custom:version="1">
+    <startEvent id="start"/>
+    <exclusiveGateway id="gw"/>
+    <endEvent id="yesEnd"/>
+    <endEvent id="noEnd"/>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="gw"/>
+    <sequenceFlow id="yesFlow" name="Yes" sourceRef="gw" targetRef="yesEnd">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="noFlow" name="No" sourceRef="gw" targetRef="noEnd">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == false}]]></conditionExpression>
+    </sequenceFlow>
+  </process>
+</definitions>

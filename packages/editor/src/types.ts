@@ -36,6 +36,14 @@ export type ExternalValidator = (
 /** Optional app-supplied data (e.g. directory services) exposed to extensions. */
 export type DataProviders = Record<string, unknown>;
 
+export interface FlowableOss80ProfileOptions {
+  /**
+   * When true (default), hide or trim commercial / optional-module fields in the
+   * properties panel for Flowable OSS 8.0.0.
+   */
+  active?: boolean;
+}
+
 export interface FlowableBpmnEditorOptions {
   /** Canvas mount point. */
   container: HTMLElement;
@@ -46,6 +54,11 @@ export interface FlowableBpmnEditorOptions {
   locale?: LocaleConfig;
   externalValidators?: ExternalValidator[];
   dataProviders?: DataProviders;
+  /**
+   * Flowable OSS 8.0.0 properties-panel profile (enabled by default).
+   * Set `{ active: false }` to show all jylups groups.
+   */
+  flowableOss80Profile?: FlowableOss80ProfileOptions | boolean;
   /** Passed through to bpmn-js-bpmnlint inside @jylups/flowable-bpmn-js Modeler. */
   linting?: {
     active?: boolean;
@@ -64,6 +77,7 @@ export interface ExportXMLOptions {
 
 export type EditorEvent =
   | 'changed'
+  | 'historyChanged'
   | 'selectionChanged'
   | 'import'
   | 'diagnostics';

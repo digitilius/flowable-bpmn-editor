@@ -149,7 +149,8 @@ function renderDiagnostics(list: HTMLUListElement, diagnostics: Diagnostic[]) {
   list.replaceChildren();
   if (!diagnostics.length) {
     const li = document.createElement('li');
-    li.textContent = '—';
+    li.className = 'severity-info model-level';
+    li.textContent = locale === 'ru' ? 'Нет проблем' : 'No issues';
     list.append(li);
     return;
   }
@@ -206,10 +207,13 @@ async function mountEditor(refs: UiRefs) {
   editor = instance;
   (window as unknown as { __demoEditor?: FlowableBpmnEditor }).__demoEditor = instance;
 
-  editor.on('changed', () => {
+  const onHistoryRefresh = () => {
     refreshDirtyIndicator(refs.dirtyEl);
     refreshHistoryButtons(refs.undoBtn, refs.redoBtn);
-  });
+  };
+
+  editor.on('changed', onHistoryRefresh);
+  editor.on('historyChanged', onHistoryRefresh);
 
   editor.on('diagnostics', (payload) => {
     const diagnostics = (payload as { diagnostics: Diagnostic[] }).diagnostics;
