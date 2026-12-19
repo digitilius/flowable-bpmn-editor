@@ -1,6 +1,6 @@
 # Flowable BPMN Editor
 
-> **Status:** Stage 1A (v0.1) — embeddable editor library, sample extension, and local demo stand. Stage 1B (Flowable 8.0.0 Java compatibility harness) is planned next.
+> **Status:** Stage 1A + **Stage 1B** — embeddable editor library, demo stand, and Flowable OSS **8.0.0** Java compatibility harness with [compatibility matrix](docs/flowable-8.0.0-compatibility.md).
 
 Embeddable JavaScript/TypeScript library for creating and editing **executable BPMN 2.0** models targeting **Flowable Open Source 8.0.0**, built on [bpmn.io](https://bpmn.io) (`bpmn-js`, `diagram-js`, `bpmn-moddle`) and the pinned [`@jylups/*`](https://www.npmjs.com/org/jylups) Flowable integration packages.
 
@@ -11,11 +11,15 @@ Embeddable JavaScript/TypeScript library for creating and editing **executable B
 | `packages/editor` | npm library `flowable-bpmn-editor` (public API wrapper around `@jylups/flowable-bpmn-js`) |
 | `packages/sample-extension` | Independent sample extension (custom `app:*` moddle, properties panel, palette, cleanup behavior) |
 | `apps/demo` | Vite demo stand (EN/RU UI, samples, diagnostics, Standard ↔ Extended toggle) |
+| `compat/flowable-8` | Gradle + JUnit 5 harness against Flowable **8.0.0** (`BpmnXMLConverter`, `ProcessValidator`, in-memory engine) |
+| `compat/export` | Playwright + Vite harness that round-trips demo BPMN through `FlowableBpmnEditor` |
+| `docs/` | Compatibility matrix and gap report |
 
 ## Requirements
 
 - Node.js **20+** (24+ recommended; `@jylups/flowable-bpmn-js` declares Node ≥ 24)
 - npm **10+**
+- JDK **21+** (for `compat/flowable-8`)
 
 ## Install
 
@@ -72,6 +76,14 @@ Browser smoke test (**Playwright**, demo stand dev server):
 npm run test:e2e
 ```
 
+Flowable **8.0.0** compatibility (exports demo BPMN through the editor, then runs Java tests):
+
+```bash
+npm run test:compat
+```
+
+Details: [compat/flowable-8/README.md](compat/flowable-8/README.md) and [docs/flowable-8.0.0-compatibility.md](docs/flowable-8.0.0-compatibility.md).
+
 ## Using the library (sketch)
 
 ```ts
@@ -109,4 +121,4 @@ Library license for publication is **to be agreed** before npm release. Third-pa
 
 ## Roadmap
 
-- **Stage 1B:** Flowable 8.0.0 Java compatibility harness (deployment validation) — not included in Stage 1A.
+- **Stage 2:** Address documented gaps (strict OSS 8.0.0 export profile, demo sample fixes, optional feature modules).

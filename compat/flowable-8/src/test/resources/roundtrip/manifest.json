@@ -1,0 +1,10 @@
+{
+  "generator": "compat/export/run-export.mjs",
+  "editorPackage": "flowable-bpmn-editor",
+  "samples": [
+    "demo-simple-approval",
+    "demo-automated",
+    "demo-call-activity",
+    "demo-extension"
+  ]
+}

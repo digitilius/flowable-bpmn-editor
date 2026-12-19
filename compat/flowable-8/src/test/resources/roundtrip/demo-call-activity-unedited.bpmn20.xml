@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:flowable="http://flowable.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://www.flowable.org/processdef">
+  <process id="parentProcess" name="Parent with call activity" isExecutable="true">
+    <startEvent id="start" />
+    <subProcess id="miSub" name="MI subprocess" flowable:collection="${items}" flowable:elementVariable="item">
+      <multiInstanceLoopCharacteristics isSequential="false" />
+      <startEvent id="subStart" />
+      <callActivity id="callChild" name="Call child" calledElement="childProcess" />
+      <endEvent id="subEnd" />
+      <sequenceFlow id="sf1" sourceRef="subStart" targetRef="callChild" />
+      <sequenceFlow id="sf2" sourceRef="callChild" targetRef="subEnd" />
+    </subProcess>
+    <endEvent id="end" />
+    <sequenceFlow id="f1" sourceRef="start" targetRef="miSub" />
+    <sequenceFlow id="f2" sourceRef="miSub" targetRef="end" />
+  </process>
+  <process id="childProcess" name="Child process" isExecutable="true">
+    <startEvent id="childStart" />
+    <serviceTask id="childTask" name="Handle item" flowable:delegateExpression="${itemHandler}" />
+    <endEvent id="childEnd" />
+    <sequenceFlow id="cf1" sourceRef="childStart" targetRef="childTask" />
+    <sequenceFlow id="cf2" sourceRef="childTask" targetRef="childEnd" />
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_parent">
+    <bpmndi:BPMNPlane id="BPMNPlane_parent" bpmnElement="parentProcess">
+      <bpmndi:BPMNShape id="ps" bpmnElement="start">
+        <omgdc:Bounds x="100" y="180" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pmi" bpmnElement="miSub" isExpanded="true">
+        <omgdc:Bounds x="200" y="80" width="420" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pe" bpmnElement="end">
+        <omgdc:Bounds x="700" y="180" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="pf1" bpmnElement="f1">
+        <omgdi:waypoint x="136" y="198" />
+        <omgdi:waypoint x="200" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="pf2" bpmnElement="f2">
+        <omgdi:waypoint x="620" y="198" />
+        <omgdi:waypoint x="700" y="198" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

@@ -10,7 +10,8 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "diagram-js": "15.30.1"
+    "diagram-js": "15.30.1",
+    "playwright": "1.49.1"
   },
   "overrides": {
     "@bpmn-io/properties-panel": "3.60.2",
@@ -28,6 +29,8 @@
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test:e2e": "npm run test:e2e -w apps/demo"
+    "test:e2e": "npm run test:e2e -w apps/demo",
+    "compat:export": "node compat/export/run-export.mjs",
+    "test:compat": "npm run compat:export && cd compat/flowable-8 && ./gradlew test --no-daemon"
   }
 }
