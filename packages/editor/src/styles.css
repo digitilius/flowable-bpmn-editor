@@ -1,0 +1,7 @@
+/* Re-export Flowable bpmn-js styles for convenience (import separately in apps). */
+@import '@jylups/flowable-bpmn-js/dist/assets/diagram-js.css';
+@import '@jylups/flowable-bpmn-js/dist/assets/bpmn-js.css';
+@import '@jylups/flowable-bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
+@import '@jylups/flowable-bpmn-js/dist/assets/properties-panel.css';
+@import '@jylups/flowable-bpmn-js/dist/assets/bpmn-js-bpmnlint.css';
+@import '@jylups/flowable-bpmn-js/assets/flowable-bpmn-js.css';

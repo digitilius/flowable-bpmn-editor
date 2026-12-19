@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:flowable="http://flowable.org/bpmn"
+  xmlns:app="http://flowable-bpmn-editor.example/app"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+  targetNamespace="http://www.flowable.org/processdef">
+  <process id="extensionProcess" name="Extension sample" isExecutable="true">
+    <startEvent id="start"/>
+    <userTask id="assignTask" name="Directory assignment"
+      flowable:assignee="${jdoe}"
+      app:directoryUserId="jdoe"
+      app:directoryUserLabel="Jane Doe"/>
+    <serviceTask id="notify" name="App notification"
+      flowable:class="com.example.AppNotificationDelegate"
+      app:applicationTaskKind="app-notification"/>
+    <endEvent id="end"/>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="assignTask"/>
+    <sequenceFlow id="f2" sourceRef="assignTask" targetRef="notify"/>
+    <sequenceFlow id="f3" sourceRef="notify" targetRef="end"/>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_ext">
+    <bpmndi:BPMNPlane id="BPMNPlane_ext" bpmnElement="extensionProcess">
+      <bpmndi:BPMNShape id="es" bpmnElement="start">
+        <omgdc:Bounds x="100" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="eu" bpmnElement="assignTask">
+        <omgdc:Bounds x="200" y="128" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="en" bpmnElement="notify">
+        <omgdc:Bounds x="380" y="128" width="140" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ee" bpmnElement="end">
+        <omgdc:Bounds x="580" y="150" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="ef1" bpmnElement="f1">
+        <omgdi:waypoint x="136" y="168"/>
+        <omgdi:waypoint x="200" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ef2" bpmnElement="f2">
+        <omgdi:waypoint x="320" y="168"/>
+        <omgdi:waypoint x="380" y="168"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ef3" bpmnElement="f3">
+        <omgdi:waypoint x="520" y="168"/>
+        <omgdi:waypoint x="580" y="168"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

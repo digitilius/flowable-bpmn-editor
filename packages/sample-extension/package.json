@@ -1,0 +1,36 @@
+{
+  "name": "@flowable-bpmn-editor/sample-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/sample-extension.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/sample-extension.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bpmn-io/properties-panel": "3.60.2",
+    "@jylups/bpmn-js-properties-panel-flowable": "0.1.0",
+    "@jylups/flowable-bpmn-js-behaviors": "0.1.0",
+    "@jylups/flowable-bpmn-moddle": "0.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "bpmn-js": "18.33.1",
+    "bpmn-js-properties-panel": "5.65.4",
+    "flowable-bpmn-editor": "0.1.0",
+    "happy-dom": "15.11.7",
+    "typescript": "5.7.2",
+    "vite": "6.0.3",
+    "vite-plugin-dts": "4.3.0",
+    "vitest": "3.2.7"
+  }
+}

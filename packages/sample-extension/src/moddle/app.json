@@ -1,0 +1,37 @@
+{
+  "name": "App",
+  "uri": "http://flowable-bpmn-editor.example/app",
+  "prefix": "app",
+  "xml": {
+    "tagAlias": "lowerCase"
+  },
+  "types": [
+    {
+      "name": "DirectoryAssignmentCapable",
+      "extends": ["bpmn:UserTask"],
+      "properties": [
+        {
+          "name": "directoryUserId",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "directoryUserLabel",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "ApplicationServiceTask",
+      "extends": ["bpmn:ServiceTask"],
+      "properties": [
+        {
+          "name": "applicationTaskKind",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    }
+  ]
+}
