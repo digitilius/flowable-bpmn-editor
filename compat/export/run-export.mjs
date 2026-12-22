@@ -145,7 +145,7 @@ async function main() {
       JSON.stringify(
         {
           generator: 'compat/export/run-export.mjs',
-          editorPackage: 'flowable-bpmn-editor',
+          editorPackage: '@digitilius/flowable-bpmn-editor',
           samples: Object.keys(results)
         },
         null,

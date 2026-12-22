@@ -13,7 +13,7 @@
     "verbatimModuleSyntax": true,
     "types": ["node", "vitest/globals"],
     "paths": {
-      "flowable-bpmn-editor": ["../editor/src/index.ts"]
+      "@digitilius/flowable-bpmn-editor": ["../editor/src/index.ts"]
     }
   },
   "include": ["src/**/*", "tests/**/*"]

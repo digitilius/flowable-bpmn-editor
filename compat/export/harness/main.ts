@@ -1,5 +1,5 @@
 import { createSampleExtension } from '@flowable-bpmn-editor/sample-extension';
-import { FlowableBpmnEditor } from 'flowable-bpmn-editor';
+import { FlowableBpmnEditor } from '@digitilius/flowable-bpmn-editor';
 
 import automatedXml from '../../../apps/demo/src/samples/automated.bpmn?raw';
 import callActivityXml from '../../../apps/demo/src/samples/call-activity-multi-instance.bpmn?raw';

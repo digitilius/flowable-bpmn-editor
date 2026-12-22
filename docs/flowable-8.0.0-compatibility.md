@@ -2,7 +2,7 @@
 
 This document reports **observed** compatibility between:
 
-- **Editor stack:** `flowable-bpmn-editor` + pinned `@jylups/*` (`flowable-bpmn-js@0.1.3`, `flowable-bpmn-moddle@0.1.1`, `bpmn-js-properties-panel-flowable@0.1.0`)
+- **Editor stack:** `@digitilius/flowable-bpmn-editor` + pinned `@jylups/*` (`flowable-bpmn-js@0.1.3`, `flowable-bpmn-moddle@0.1.1`, `bpmn-js-properties-panel-flowable@0.1.0`)
 - **Engine baseline:** Flowable OSS **`8.0.0`** (`BpmnXMLConverter`, `BpmnModel`, `ProcessValidator`, in-memory `ProcessEngine`)
 
 Verification harness: `compat/flowable-8` (see [compat/flowable-8/README.md](../compat/flowable-8/README.md)).

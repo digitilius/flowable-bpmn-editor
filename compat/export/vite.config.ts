@@ -15,7 +15,7 @@ export default defineConfig({
         __dirname,
         '../../packages/sample-extension/src/index.ts'
       ),
-      'flowable-bpmn-editor': resolve(__dirname, '../../packages/editor/src/index.ts')
+      '@digitilius/flowable-bpmn-editor': resolve(__dirname, '../../packages/editor/src/index.ts')
     }
   }
 });

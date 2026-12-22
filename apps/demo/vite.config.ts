@@ -18,7 +18,7 @@ export default defineConfig({
         repoRoot,
         'packages/sample-extension/src/index.ts'
       ),
-      'flowable-bpmn-editor': resolve(repoRoot, 'packages/editor/src/index.ts')
+      '@digitilius/flowable-bpmn-editor': resolve(repoRoot, 'packages/editor/src/index.ts')
     }
   }
 });

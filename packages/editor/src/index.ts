@@ -1,10 +1,8 @@
 /**
- * Public API of the `flowable-bpmn-editor` package.
+ * Public API of the `@digitilius/flowable-bpmn-editor` package.
  *
  * Import styles separately, for example:
- * `import 'flowable-bpmn-editor/styles.css'`
- *
- * Final npm package name and SDK license will be set before publication.
+ * `import '@digitilius/flowable-bpmn-editor/styles.css'`
  */
 export { FlowableBpmnEditor } from './FlowableBpmnEditor.js';
 

@@ -22,7 +22,7 @@ export default defineConfig({
         /^bpmn-js/,
         /^diagram-js/,
         /^@bpmn-io\//,
-        /^flowable-bpmn-editor/
+        /^@digitilius\/flowable-bpmn-editor/
       ]
     }
   }
