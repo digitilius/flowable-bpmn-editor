@@ -1,0 +1,18 @@
+Flowable BPMN Editor (@digitilius/flowable-bpmn-editor)
+Copyright 2026 Digitilius
+
+This product includes software developed by third parties:
+
+bpmn-js, diagram-js, bpmn-moddle (bpmn.io)
+Copyright (c) camunda Services GmbH and contributors.
+Licensed under the bpmn.io open-source license. Embedded editors must retain the
+visible bpmn.io "Powered by" watermark on the diagram canvas (see .bjs-powered-by).
+
+@jylups/flowable-bpmn-js, @jylups/flowable-bpmn-moddle,
+@jylups/flowable-bpmn-js-behaviors, @jylups/bpmn-js-properties-panel-flowable
+Distributed via npm; see each package for license terms.
+
+Apache License 2.0 Flowable 8.0.0 test corpus
+BPMN fixtures under compat/flowable-8/src/test/resources/corpus/ are adapted from
+the Apache Flowable Engine test resources at tag flowable-8.0.0 (Apache License 2.0).
+See compat/flowable-8/src/test/resources/corpus/FLOWABLE-CORPUS-NOTICE.txt.

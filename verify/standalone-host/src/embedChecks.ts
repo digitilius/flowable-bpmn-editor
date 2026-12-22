@@ -1,4 +1,4 @@
-import { FlowableBpmnEditor } from 'flowable-bpmn-editor';
+import { FlowableBpmnEditor } from '@digitilius/flowable-bpmn-editor';
 
 export interface EmbedCheckResult {
   ok: boolean;

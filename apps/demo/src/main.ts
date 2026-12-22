@@ -1,5 +1,5 @@
 import { createSampleExtension, mockDirectoryService } from '@flowable-bpmn-editor/sample-extension';
-import { FlowableBpmnEditor, type Diagnostic } from 'flowable-bpmn-editor';
+import { FlowableBpmnEditor, type Diagnostic } from '@digitilius/flowable-bpmn-editor';
 
 import { t, type UiLocale } from './i18n.js';
 import { SAMPLE_XML, type SampleId } from './samples/index.js';

@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@flowable-bpmn-editor/sample-extension": "0.1.0",
-    "flowable-bpmn-editor": "0.1.0"
+    "@digitilius/flowable-bpmn-editor": "0.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.49.1",

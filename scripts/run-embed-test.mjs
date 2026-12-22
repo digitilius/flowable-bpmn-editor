@@ -8,12 +8,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const editorPkg = resolve(root, 'packages/editor');
 const hostDir = resolve(root, 'verify/standalone-host');
 const packDir = resolve(hostDir, '.embed-pack');
+const expectedPackPrefix = 'digitilius-flowable-bpmn-editor-';
 
 function run(cmd, opts = {}) {
   execSync(cmd, { stdio: 'inherit', cwd: root, ...opts });
 }
 
-console.log('▶ build flowable-bpmn-editor');
+console.log('▶ build @digitilius/flowable-bpmn-editor');
 run('npm run build -w packages/editor');
 
 rmSync(packDir, { recursive: true, force: true });
@@ -33,7 +34,20 @@ const tarballName = packLog
 if (!tarballName?.endsWith('.tgz')) {
   throw new Error(`Unexpected npm pack output:\n${packLog}`);
 }
+if (!tarballName.startsWith(expectedPackPrefix)) {
+  throw new Error(
+    `Expected packed tarball name to start with "${expectedPackPrefix}", got: ${tarballName}`
+  );
+}
 const tarballPath = resolve(packDir, tarballName);
+
+const tarListing = execSync(`tar -tzf "${tarballPath}"`, { encoding: 'utf8' });
+for (const required of ['package/LICENSE', 'package/NOTICE']) {
+  if (!tarListing.split('\n').some((line) => line === required || line === `${required}/`)) {
+    throw new Error(`Packed tarball missing ${required}:\n${tarListing}`);
+  }
+}
+console.log('✓ packed tarball includes LICENSE and NOTICE');
 
 rmSync(resolve(hostDir, 'node_modules'), { recursive: true, force: true });
 rmSync(resolve(hostDir, 'dist'), { recursive: true, force: true });

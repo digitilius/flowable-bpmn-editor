@@ -12,7 +12,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "@bpmn-io/properties-panel/preact",
     "paths": {
-      "flowable-bpmn-editor": ["../../packages/editor/src/index.ts"],
+      "@digitilius/flowable-bpmn-editor": ["../../packages/editor/src/index.ts"],
       "@flowable-bpmn-editor/sample-extension": ["../../packages/sample-extension/src/index.ts"]
     }
   },

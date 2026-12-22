@@ -4,13 +4,13 @@
 
 Embeddable JavaScript/TypeScript library for creating and editing **executable BPMN 2.0** models targeting **Flowable Open Source 8.0.0**. The editor is built on [bpmn.io](https://bpmn.io) (`bpmn-js`, `diagram-js`, `bpmn-moddle`) and the pinned [`@jylups/*`](https://www.npmjs.com/org/jylups) Flowable integration packages. The **bpmn.io “Powered by” logo** must remain visible in embedded UIs per the upstream license.
 
-**Publication:** The final **npm package name** and **SDK license** will be agreed separately before any npm release. This repository is not intended to be published accidentally (`prepublishOnly` blocks `npm publish` on `flowable-bpmn-editor` until then).
+**npm package:** [`@digitilius/flowable-bpmn-editor`](https://www.npmjs.com/package/@digitilius/flowable-bpmn-editor) (Apache-2.0). `prepublishOnly` runs `build` and `typecheck` before publish.
 
 ## Repository layout
 
 | Path | Description |
 |------|-------------|
-| `packages/editor` | npm library `flowable-bpmn-editor` (framework-agnostic; no Jmix/Spring/backend code) |
+| `packages/editor` | npm library `@digitilius/flowable-bpmn-editor` (framework-agnostic; no Jmix/Spring/backend code) |
 | `packages/sample-extension` | Reference custom extension (moddle, properties panel, palette, cleanup behavior) |
 | `apps/demo` | Offline Vite demo (EN/RU chrome, Standard vs Extended, sample processes) |
 | `verify/standalone-host` | Minimal host **outside** npm workspaces — proves consumption from a packed tarball |
@@ -39,19 +39,17 @@ The demo toolbar supports: new/open process, export BPMN XML / SVG, undo/redo, z
 
 ## Installing the library (integration guide)
 
-After a local build or once the package is published under its final name:
-
 ```bash
-npm install flowable-bpmn-editor
+npm install @digitilius/flowable-bpmn-editor
 ```
 
-Your app must also resolve the same pinned `@jylups/*` versions as this repo (they are **dependencies** of `flowable-bpmn-editor`, not bundled). Root `overrides` in this monorepo keep a single copy of `bpmn-js`, `diagram-js`, `bpmn-moddle`, and properties-panel packages.
+Your app must also resolve the same pinned `@jylups/*` versions as this repo (they are **dependencies** of `@digitilius/flowable-bpmn-editor`, not bundled). Root `overrides` in this monorepo keep a single copy of `bpmn-js`, `diagram-js`, `bpmn-moddle`, and properties-panel packages.
 
 ### JavaScript / TypeScript and CSS
 
 ```ts
-import { FlowableBpmnEditor } from 'flowable-bpmn-editor';
-import 'flowable-bpmn-editor/styles.css';
+import { FlowableBpmnEditor } from '@digitilius/flowable-bpmn-editor';
+import '@digitilius/flowable-bpmn-editor/styles.css';
 
 const canvas = document.getElementById('canvas')!;
 const properties = document.getElementById('properties')!;
@@ -124,7 +122,7 @@ for (const d of await editor.validate()) {
 ### Async host server validator
 
 ```ts
-import type { ExternalValidator } from 'flowable-bpmn-editor';
+import type { ExternalValidator } from '@digitilius/flowable-bpmn-editor';
 
 const serverRules: ExternalValidator = async ({ get }) => {
   const registry = get<{ getAll: () => { id: string }[] }>('elementRegistry');
@@ -163,7 +161,7 @@ import {
   FlowableBpmnEditor,
   createFlowableOss80ProfileModule,
   FLOWABLE_OSS_80_HIDDEN_GROUP_IDS
-} from 'flowable-bpmn-editor';
+} from '@digitilius/flowable-bpmn-editor';
 
 const editor = new FlowableBpmnEditor({
   container,
@@ -219,7 +217,7 @@ Study `packages/sample-extension` end to end. Typical steps:
 
 ```ts
 import { createSampleExtension, mockDirectoryService } from '@flowable-bpmn-editor/sample-extension';
-import { FlowableBpmnEditor } from 'flowable-bpmn-editor';
+import { FlowableBpmnEditor } from '@digitilius/flowable-bpmn-editor';
 
 const ext = createSampleExtension({
   getDirectory: () => mockDirectoryService
@@ -272,4 +270,4 @@ This project bundles and depends on **bpmn.io** open-source components. Preserve
 
 ## License
 
-The SDK license for published npm artifacts is **pending agreement** before release. Demo and compatibility corpora may include third-party sample BPMN with notices under `compat/flowable-8/src/test/resources/corpus/`.
+Copyright 2026 Digitilius. Released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for third-party attributions (bpmn.io, `@jylups/*`, Flowable compatibility corpus). Demo and compatibility corpora may include third-party sample BPMN with notices under `compat/flowable-8/src/test/resources/corpus/`.
