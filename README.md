@@ -6,6 +6,8 @@ Embeddable JavaScript/TypeScript library for creating and editing **executable B
 
 **npm package:** [`@digitilius/flowable-bpmn-editor`](https://www.npmjs.com/package/@digitilius/flowable-bpmn-editor) (Apache-2.0). `prepublishOnly` runs `build` and `typecheck` before publish.
 
+**Extensibility:** See **[docs/extensibility.md](docs/extensibility.md)** for properties panel customization, custom moddle namespaces, palette entries, undoable edits, validators, and translations (with `packages/sample-extension` as the reference implementation).
+
 ## Repository layout
 
 | Path | Description |
@@ -16,7 +18,7 @@ Embeddable JavaScript/TypeScript library for creating and editing **executable B
 | `verify/standalone-host` | Minimal host **outside** npm workspaces — proves consumption from a packed tarball |
 | `compat/flowable-8` | Gradle + JUnit 5 tests against Flowable **8.0.0** |
 | `compat/export` | Playwright export harness feeding Java round-trip tests |
-| `docs/` | [Compatibility matrix](docs/flowable-8.0.0-compatibility.md) and [OSS 8.0.0 panel profile](docs/flowable-oss-8.0.0-profile.md) |
+| `docs/` | [**Extensibility guide**](docs/extensibility.md), [compatibility matrix](docs/flowable-8.0.0-compatibility.md), [OSS 8.0.0 panel profile](docs/flowable-oss-8.0.0-profile.md) |
 
 ## Requirements
 
@@ -205,6 +207,8 @@ Stable Flowable panel group ids: `FLOWABLE_PROPERTY_GROUPS` in the package expor
 - CMMN/DMN editors, collaborative editing, and server-side save are out of scope for v0.1
 
 ## Writing a custom application extension
+
+Full guide: **[docs/extensibility.md](docs/extensibility.md)** (properties panel providers, palette, moddle, undo/cleanup, `externalValidators`, locale).
 
 Study `packages/sample-extension` end to end. Typical steps:
 
