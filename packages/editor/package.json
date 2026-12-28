@@ -4,6 +4,26 @@
   "description": "Embeddable BPMN 2.0 editor for Flowable Open Source 8.0.0",
   "type": "module",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/digitilius/flowable-bpmn-editor.git",
+    "directory": "packages/editor"
+  },
+  "homepage": "https://github.com/digitilius/flowable-bpmn-editor#readme",
+  "bugs": {
+    "url": "https://github.com/digitilius/flowable-bpmn-editor/issues"
+  },
+  "keywords": [
+    "flowable",
+    "flowable-8",
+    "bpmn",
+    "bpmn-js",
+    "bpmn-editor",
+    "bpmn-modeler",
+    "workflow",
+    "bpm",
+    "typescript"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -24,6 +44,7 @@
   },
   "files": [
     "dist",
+    "README.md",
     "LICENSE",
     "NOTICE"
   ],
